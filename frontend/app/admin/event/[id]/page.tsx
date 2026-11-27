@@ -6,16 +6,28 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import { connectSocket, disconnectSocket } from '@/lib/socket';
 import { Question, Event } from '@/types';
+import { ArrowLeft, Check, CheckCheck, ExternalLink, Loader2, LogOut, Pencil, Pin, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { Alert, Confirm } from '@/components/shared/Alert';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input, Textarea } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 type Tab = 'PENDING' | 'APPROVED' | 'REJECTED' | 'ANSWERED';
 
-const STATUS_COLORS: Record<string, string> = {
-    PENDING: 'bg-amber-500/15 text-amber-400',
-    APPROVED: 'bg-green-500/15 text-green-400',
-    REJECTED: 'bg-red-500/15 text-red-400',
-    ANSWERED: 'bg-blue-500/15 text-blue-400',
-};
+const STATUS_TONE = { PENDING: 'warning', APPROVED: 'success', REJECTED: 'danger', ANSWERED: 'info' } as const;
+
+function ActionButton({ label, icon, variant = 'secondary', loading, disabled, onClick }: {
+    label: string; icon: React.ReactNode; variant?: 'primary' | 'secondary';
+    loading: boolean; disabled: boolean; onClick: () => void;
+}) {
+    return (
+        <Button size="sm" variant={variant} disabled={disabled} onClick={onClick}>
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : icon} {label}
+        </Button>
+    );
+}
 
 export default function EventModerationPage({ params }: { params: { id: string } }) {
     const router = useRouter();
@@ -115,175 +127,112 @@ export default function EventModerationPage({ params }: { params: { id: string }
 
     const logout = async () => { await api.post('/api/admin/logout'); router.push('/admin/login'); };
 
+    const busy = (qid: string, ep: string) => actionLoading === qid + ep;
+    const ab = (q: Question, ep: string) => ({ loading: busy(q.id, ep), disabled: !!actionLoading, onClick: () => action(ep, q.id) });
+
     return (
-        <div className="min-h-screen bg-slate-950 text-white">
-            {/* Header */}
-            <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-                <div className="max-w-7xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center gap-2 sm:gap-4">
-                    <Link href="/admin/dashboard" className="text-slate-400 hover:text-white transition p-1">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </Link>
-                    <div className="flex-1 min-w-0">
-                        <h1 className="text-sm sm:text-base font-semibold truncate">{event?.title || 'Loading…'}</h1>
-                        {event && <p className="text-xs text-slate-500 font-mono">{event.event_code}</p>}
+        <div className="min-h-screen">
+            <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
+                <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
+                    <Link href="/admin/dashboard" aria-label="Back to events" className={buttonVariants({ variant: 'ghost', size: 'sm' })}><ArrowLeft className="h-4 w-4" /></Link>
+                    <div className="min-w-0 flex-1">
+                        <h1 className="truncate font-semibold">{event?.title || 'Loading…'}</h1>
+                        {event && <p className="font-mono text-xs text-muted-foreground">{event.event_code}</p>}
                     </div>
                     {event && (
-                        <Link href={`/display/${event.event_code}`} target="_blank"
-                            className="text-xs sm:text-sm px-2 sm:px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition whitespace-nowrap">
-                            Display ↗
+                        <Link href={`/display/${event.event_code}`} target="_blank" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                            Display <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                     )}
-                    <button onClick={logout} className="hidden sm:block text-slate-400 hover:text-white text-sm transition px-3 py-1.5 rounded-lg hover:bg-slate-800">Sign Out</button>
+                    <Button variant="ghost" size="sm" onClick={logout} className="hidden sm:inline-flex"><LogOut className="h-4 w-4" /> Sign out</Button>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
-                {/* Tabs + search */}
-                <div className="flex flex-col gap-3 mb-4 sm:mb-6">
-                    <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
-                        <div className="flex gap-1 bg-slate-900 border border-slate-800 rounded-xl p-1 min-w-max">
-                            {(['PENDING', 'APPROVED', 'REJECTED', 'ANSWERED'] as Tab[]).map(t => (
-                                <button key={t} onClick={() => setTab(t)}
-                                    className={`flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap ${tab === t ? 'bg-violet-600 text-white' : 'text-slate-400 hover:text-white'}`}>
-                                    {t.charAt(0) + t.slice(1).toLowerCase()}
-                                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${tab === t ? 'bg-white/20' : 'bg-slate-800'}`}>{counts[t]}</span>
-                                </button>
-                            ))}
-                        </div>
+            <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+                <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div role="tablist" className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
+                        {(['PENDING', 'APPROVED', 'REJECTED', 'ANSWERED'] as Tab[]).map(t => (
+                            <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
+                                className={cn('flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition',
+                                    tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                                {t.charAt(0) + t.slice(1).toLowerCase()}
+                                <span className={cn('rounded-full px-1.5 text-xs tabular-nums', tab === t ? 'bg-white/20' : 'bg-secondary')}>{counts[t]}</span>
+                            </button>
+                        ))}
                     </div>
-                    <input
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        placeholder="Search questions…"
-                        className="w-full px-4 py-2.5 sm:py-2 rounded-xl bg-slate-900 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500 transition text-sm"
-                    />
+                    <div className="relative sm:w-64">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <label htmlFor="q-search" className="sr-only">Search questions</label>
+                        <Input id="q-search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search questions…" className="pl-9" />
+                    </div>
                 </div>
 
                 {loading ? (
-                    <div className="text-center py-20 text-slate-500">Loading…</div>
+                    <div className="space-y-3" aria-busy="true">{[0, 1, 2].map(i => <div key={i} className="h-24 animate-pulse2 rounded-2xl bg-card" />)}</div>
                 ) : filtered.length === 0 ? (
-                    <div className="text-center py-20 text-slate-600 border border-dashed border-slate-800 rounded-2xl">
+                    <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
                         No {tab.toLowerCase()} questions{search ? ' matching your search' : ''}.
                     </div>
                 ) : (
-                    <div className="space-y-2 sm:space-y-3">
+                    <ul className="space-y-3">
                         {filtered.map(q => (
-                            <div key={q.id} className="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 hover:border-slate-700 transition group">
-                                <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
-                                    <div className="flex-1 min-w-0">
-                                        {editingId === q.id ? (
-                                            <div className="flex flex-col gap-2">
-                                                <textarea
-                                                    value={editDraft}
-                                                    onChange={e => setEditDraft(e.target.value)}
-                                                    rows={3}
-                                                    className="w-full px-3 py-2 rounded-lg bg-slate-800 border border-violet-500 text-white text-sm sm:text-base leading-relaxed resize-none focus:outline-none focus:ring-2 focus:ring-violet-500"
-                                                />
-                                                <div className="flex items-center gap-2">
-                                                    <button
-                                                        onClick={() => saveEdit(q.id)}
-                                                        disabled={!!actionLoading}
-                                                        className="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium transition disabled:opacity-50">
-                                                        {actionLoading === q.id + 'edit' ? '…' : 'Save'}
-                                                    </button>
-                                                    <button
-                                                        onClick={cancelEdit}
-                                                        disabled={!!actionLoading}
-                                                        className="px-3 py-1.5 text-xs sm:text-sm rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 font-medium transition disabled:opacity-50">
-                                                        Cancel
-                                                    </button>
+                            <li key={q.id} className="animate-fade-in">
+                                <Card className="group p-4 transition hover:border-primary/30">
+                                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                                        <div className="min-w-0 flex-1">
+                                            {editingId === q.id ? (
+                                                <div className="space-y-2">
+                                                    <Textarea value={editDraft} onChange={e => setEditDraft(e.target.value)} rows={3} aria-label="Edit question" />
+                                                    <div className="flex gap-2">
+                                                        <Button size="sm" disabled={!!actionLoading} onClick={() => saveEdit(q.id)}>
+                                                            {busy(q.id, 'edit') ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />} Save
+                                                        </Button>
+                                                        <Button size="sm" variant="secondary" disabled={!!actionLoading} onClick={cancelEdit}>Cancel</Button>
+                                                    </div>
                                                 </div>
+                                            ) : (
+                                                <div className="flex items-start gap-2">
+                                                    <p className="flex-1 leading-relaxed">{q.content}</p>
+                                                    {(q.status === 'PENDING' || q.status === 'APPROVED') && (
+                                                        <button onClick={() => startEdit(q)} disabled={!!actionLoading} aria-label="Edit question"
+                                                            className="rounded p-1 text-muted-foreground opacity-0 transition hover:text-primary focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-0">
+                                                            <Pencil className="h-4 w-4" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            )}
+                                            <div className="mt-3 flex items-center gap-3">
+                                                <Badge tone={STATUS_TONE[q.status]}>{q.status.charAt(0) + q.status.slice(1).toLowerCase()}</Badge>
+                                                {q.is_pinned && <Badge tone="primary"><Pin className="h-3 w-3" /> Pinned</Badge>}
+                                                <time className="text-xs text-muted-foreground">{new Date(q.created_at).toLocaleTimeString()}</time>
                                             </div>
-                                        ) : (
-                                            <div className="flex items-start gap-2 group/content">
-                                                <p className="text-white text-sm sm:text-base leading-relaxed flex-1">{q.content}</p>
-                                                {(q.status === 'PENDING' || q.status === 'APPROVED') && (
-                                                    <button
-                                                        onClick={() => startEdit(q)}
-                                                        disabled={!!actionLoading}
-                                                        title="Edit question"
-                                                        className="flex-shrink-0 p-1 rounded text-slate-600 hover:text-violet-400 hover:bg-violet-500/10 transition opacity-0 group-hover:opacity-100 disabled:opacity-0">
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                                        </svg>
-                                                    </button>
-                                                )}
-                                            </div>
-                                        )}
-                                        <div className="flex items-center gap-3 mt-2">
-                                            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_COLORS[q.status]}`}>{q.status}</span>
-                                            <span className="text-xs text-slate-600">{new Date(q.created_at).toLocaleTimeString()}</span>
+                                        </div>
+
+                                        <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                            {q.status === 'PENDING' && (<>
+                                                <ActionButton {...ab(q, 'approve')} label="Approve" icon={<Check className="h-4 w-4" />} variant="primary" />
+                                                <ActionButton {...ab(q, 'reject')} label="Reject" icon={<X className="h-4 w-4" />} />
+                                            </>)}
+                                            {q.status === 'APPROVED' && (<>
+                                                <ActionButton {...ab(q, 'pin')} label={q.is_pinned ? 'Unpin' : 'Pin'} icon={<Pin className="h-4 w-4" />} variant={q.is_pinned ? 'primary' : 'secondary'} />
+                                                <ActionButton {...ab(q, 'mark-answered')} label="Answered" icon={<CheckCheck className="h-4 w-4" />} />
+                                                <ActionButton {...ab(q, 'reject')} label="Reject" icon={<X className="h-4 w-4" />} />
+                                            </>)}
+                                            {q.status === 'REJECTED' && <ActionButton {...ab(q, 'approve')} label="Re-approve" icon={<RotateCcw className="h-4 w-4" />} />}
+                                            <Button size="sm" variant="ghost" disabled={!!actionLoading} onClick={() => del(q.id)} aria-label="Delete question"
+                                                className="text-muted-foreground hover:text-destructive">
+                                                {busy(q.id, 'delete') ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                                            </Button>
                                         </div>
                                     </div>
-
-                                    {/* Actions */}
-                                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap">
-                                        {q.status === 'PENDING' && (
-                                            <>
-                                                <button onClick={() => action('approve', q.id)} disabled={!!actionLoading}
-                                                    className="px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-400 font-medium transition disabled:opacity-50 min-h-[44px] sm:min-h-0">
-                                                    {actionLoading === q.id + 'approve' ? '…' : 'Approve'}
-                                                </button>
-                                                <button onClick={() => action('reject', q.id)} disabled={!!actionLoading}
-                                                    className="px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 font-medium transition disabled:opacity-50 min-h-[44px] sm:min-h-0">
-                                                    {actionLoading === q.id + 'reject' ? '…' : 'Reject'}
-                                                </button>
-                                            </>
-                                        )}
-                                        {q.status === 'APPROVED' && (
-                                            <>
-                                                <button onClick={() => action('pin', q.id)} disabled={!!actionLoading}
-                                                    className={`px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg font-medium transition disabled:opacity-50 min-h-[44px] sm:min-h-0 ${
-                                                        q.is_pinned
-                                                            ? 'bg-violet-500/25 text-violet-300 hover:bg-violet-500/15'
-                                                            : 'bg-slate-700/50 text-slate-400 hover:bg-violet-500/15 hover:text-violet-400'
-                                                    }`}>
-                                                    {actionLoading === q.id + 'pin' ? '…' : q.is_pinned ? '★ Pinned' : '☆ Pin'}
-                                                </button>
-                                                <button onClick={() => action('mark-answered', q.id)} disabled={!!actionLoading}
-                                                    className="px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 font-medium transition disabled:opacity-50 min-h-[44px] sm:min-h-0">
-                                                    {actionLoading === q.id + 'mark-answered' ? '…' : 'Answered'}
-                                                </button>
-                                                <button onClick={() => action('reject', q.id)} disabled={!!actionLoading}
-                                                    className="px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 font-medium transition disabled:opacity-50 min-h-[44px] sm:min-h-0">
-                                                    {actionLoading === q.id + 'reject' ? '…' : 'Reject'}
-                                                </button>
-                                            </>
-                                        )}
-                                        {q.status === 'REJECTED' && (
-                                            <button onClick={() => action('approve', q.id)} disabled={!!actionLoading}
-                                                className="px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg bg-green-500/15 hover:bg-green-500/25 text-green-400 font-medium transition disabled:opacity-50 min-h-[44px] sm:min-h-0">
-                                                {actionLoading === q.id + 'approve' ? '…' : 'Re-approve'}
-                                            </button>
-                                        )}
-                                        {q.status !== 'ANSWERED' && (
-                                            <button onClick={() => del(q.id)} disabled={!!actionLoading}
-                                                className="p-2 sm:p-1.5 rounded-lg text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0">
-                                                <svg className="w-5 h-5 sm:w-4 sm:h-4 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                                </svg>
-                                            </button>
-                                        )}
-                                        {q.status === 'ANSWERED' && (
-                                            <button onClick={() => del(q.id)} disabled={!!actionLoading}
-                                                className="px-3 sm:px-4 py-2 sm:py-1.5 text-xs sm:text-sm rounded-lg text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition disabled:opacity-50 min-h-[44px] sm:min-h-0">
-                                                {actionLoading === q.id + 'delete' ? '…' : 'Delete'}
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
+                                </Card>
+                            </li>
                         ))}
-                    </div>
+                    </ul>
                 )}
             </main>
 
-            {/* Alert */}
             {alert && <Alert title={alert.title} message={alert.message} type={alert.type} onClose={() => setAlert(null)} />}
-
-            {/* Confirm Dialog */}
             {confirmDialog && <Confirm title={confirmDialog.title} message={confirmDialog.message} onConfirm={confirmDialog.onConfirm} onCancel={() => setConfirmDialog(null)} />}
         </div>
     );
