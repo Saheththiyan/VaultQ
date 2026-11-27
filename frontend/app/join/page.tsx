@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, Hash } from 'lucide-react';
@@ -30,7 +31,7 @@ export default function JoinPage() {
 
             <div className="w-full max-w-md animate-fade-in">
                 <div className="text-center mb-8">
-                    <Link href="/"><img src="/logo.png" alt="VaultQ" className="w-12 h-12 object-contain mx-auto mb-5" /></Link>
+                    <Link href="/"><Image src="/logo.png" alt="VaultQ" className="w-12 h-12 object-contain mx-auto mb-5" width={48} height={48} /></Link>
                     <h1 className="font-display text-5xl">Join an event</h1>
                     <p className="text-muted-foreground text-sm mt-3">Enter the code shared by your host</p>
                 </div>

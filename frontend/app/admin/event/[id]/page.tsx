@@ -58,14 +58,17 @@ export default function EventModerationPage({ params }: { params: { id: string }
     useEffect(() => {
         fetchData();
         const socket = connectSocket();
-        socket.emit('join:admin', id);
+        // rejoin on every (re)connect: rooms are lost when the socket drops
+        const join = () => socket.emit('join:admin', id);
+        socket.on('connect', join);
+        if (socket.connected) join();
         const onNew = (q: Question) => setQuestions(prev => [q, ...prev]);
         const onUpdated = (q: Question) => setQuestions(prev => prev.map(x => x.id === q.id ? q : x));
         const onDeleted = ({ id: qid }: { id: string }) => setQuestions(prev => prev.filter(x => x.id !== qid));
         socket.on('question:new', onNew);
         socket.on('question:updated', onUpdated);
         socket.on('question:deleted', onDeleted);
-        return () => { socket.off('question:new', onNew); socket.off('question:updated', onUpdated); socket.off('question:deleted', onDeleted); disconnectSocket(); };
+        return () => { socket.off('connect', join); socket.off('question:new', onNew); socket.off('question:updated', onUpdated); socket.off('question:deleted', onDeleted); disconnectSocket(); };
     }, [fetchData, id]);
 
     const action = async (endpoint: string, qid: string) => {

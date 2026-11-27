@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, Check, EyeOff, Hash, ShieldCheck } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,7 +25,7 @@ export default function HomePage() {
 
             <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
                 <div className="flex items-center gap-2.5">
-                    <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+                    <Image src="/logo.png" alt="" className="h-7 w-7 object-contain" width={28} height={28} />
                     <span className="font-display text-2xl">VaultQ</span>
                 </div>
                 <Link href="/admin/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Sign in</Link>

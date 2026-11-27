@@ -11,12 +11,6 @@ const nextConfig = {
     },
     images: {
         formats: ['image/avif', 'image/webp'],
-        remotePatterns: [
-            {
-                protocol: 'https',
-                hostname: '**',
-            },
-        ],
     },
     // Enable webpack bundle analyzer in development if needed
     webpack: (config, { dev, isServer }) => {

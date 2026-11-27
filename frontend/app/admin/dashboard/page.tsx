@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import NextImage from 'next/image';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
@@ -138,7 +139,7 @@ export default function AdminDashboard() {
             <header className="sticky top-0 z-10 border-b-2 border-foreground bg-background">
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
                     <div className="flex items-center gap-3">
-                        <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+                        <NextImage src="/logo.png" alt="" className="h-7 w-7 object-contain" width={28} height={28} />
                         <span className="font-display text-2xl">VaultQ</span>
                     </div>
                     <Button variant="ghost" size="sm" onClick={logout}><LogOut className="h-4 w-4" /> Sign out</Button>
