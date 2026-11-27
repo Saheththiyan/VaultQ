@@ -1,142 +1,52 @@
 'use client';
 
-import { useEffect } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-interface AlertProps {
-    title: string;
-    message: string;
-    type?: 'success' | 'error' | 'warning' | 'info';
-    onClose: () => void;
-}
+type AlertType = 'success' | 'error' | 'warning' | 'info';
+const ICONS = {
+    success: { Icon: CheckCircle2, cls: 'bg-emerald-500/10 text-emerald-400' },
+    error: { Icon: XCircle, cls: 'bg-red-500/10 text-red-400' },
+    warning: { Icon: AlertTriangle, cls: 'bg-amber-500/10 text-amber-400' },
+    info: { Icon: Info, cls: 'bg-primary/10 text-primary' },
+};
 
-export function Alert({ title, message, type = 'info', onClose }: AlertProps) {
-    useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-        window.addEventListener('keydown', handleEscape);
-        return () => window.removeEventListener('keydown', handleEscape);
-    }, [onClose]);
-
-    const colors = {
-        success: 'bg-green-500/10 border-green-500/30 text-green-400',
-        error: 'bg-red-500/10 border-red-500/30 text-red-400',
-        warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
-        info: 'bg-violet-500/10 border-violet-500/30 text-violet-400',
-    };
-
-    const icons = {
-        success: (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-        ),
-        error: (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-        ),
-        warning: (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-        ),
-        info: (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-        ),
-    };
-
+function Modal({ title, message, icon, onClose, children }: {
+    title: string; message: string; icon: AlertType; onClose: () => void; children: React.ReactNode;
+}) {
+    const { Icon, cls } = ICONS[icon];
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-md w-full animate-slide-up">
-                <div className="p-6">
+        <Dialog.Root open onOpenChange={o => !o && onClose()}>
+            <Dialog.Portal>
+                <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-fade-in" />
+                <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-6 shadow-2xl animate-pop focus:outline-none">
                     <div className="flex items-start gap-4">
-                        <div className={`flex-shrink-0 w-12 h-12 rounded-xl ${colors[type]} flex items-center justify-center`}>
-                            {icons[type]}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <h3 className="text-lg font-semibold text-white mb-1">{title}</h3>
-                            <p className="text-slate-400 text-sm">{message}</p>
+                        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${cls}`}><Icon className="h-5 w-5" /></div>
+                        <div className="min-w-0">
+                            <Dialog.Title className="text-lg font-semibold">{title}</Dialog.Title>
+                            <Dialog.Description className="mt-1 text-sm text-muted-foreground">{message}</Dialog.Description>
                         </div>
                     </div>
-                </div>
-                <div className="border-t border-slate-800 p-4">
-                    <button
-                        onClick={onClose}
-                        className="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-medium transition-all"
-                    >
-                        OK
-                    </button>
-                </div>
-            </div>
-        </div>
+                    <div className="mt-6 flex gap-3">{children}</div>
+                </Dialog.Content>
+            </Dialog.Portal>
+        </Dialog.Root>
     );
 }
 
-interface ConfirmProps {
-    title: string;
-    message: string;
-    confirmText?: string;
-    cancelText?: string;
-    type?: 'danger' | 'warning' | 'info';
-    onConfirm: () => void;
-    onCancel: () => void;
+export function Alert({ title, message, type = 'info', onClose }: { title: string; message: string; type?: AlertType; onClose: () => void }) {
+    return <Modal title={title} message={message} icon={type} onClose={onClose}><Button className="w-full" onClick={onClose}>OK</Button></Modal>;
 }
 
-export function Confirm({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', type = 'danger', onConfirm, onCancel }: ConfirmProps) {
-    useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onCancel();
-        };
-        window.addEventListener('keydown', handleEscape);
-        return () => window.removeEventListener('keydown', handleEscape);
-    }, [onCancel]);
-
-    const iconColors = {
-        danger: 'bg-red-500/10 border-red-500/30 text-red-400',
-        warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
-        info: 'bg-violet-500/10 border-violet-500/30 text-violet-400',
-    };
-
-    const buttonColors = {
-        danger: 'bg-red-600 hover:bg-red-500',
-        warning: 'bg-amber-600 hover:bg-amber-500',
-        info: 'bg-violet-600 hover:bg-violet-500',
-    };
-
+export function Confirm({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', type = 'danger', onConfirm, onCancel }: {
+    title: string; message: string; confirmText?: string; cancelText?: string; type?: 'danger' | 'warning' | 'info';
+    onConfirm: () => void; onCancel: () => void;
+}) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-md w-full animate-slide-up">
-                <div className="p-6">
-                    <div className="flex items-start gap-4">
-                        <div className={`flex-shrink-0 w-12 h-12 rounded-xl ${iconColors[type]} flex items-center justify-center`}>
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                            </svg>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <h3 className="text-lg font-semibold text-white mb-1">{title}</h3>
-                            <p className="text-slate-400 text-sm">{message}</p>
-                        </div>
-                    </div>
-                </div>
-                <div className="border-t border-slate-800 p-4 flex gap-3">
-                    <button
-                        onClick={onCancel}
-                        className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium transition-all"
-                    >
-                        {cancelText}
-                    </button>
-                    <button
-                        onClick={onConfirm}
-                        className={`flex-1 py-2.5 rounded-xl ${buttonColors[type]} text-white font-medium transition-all`}
-                    >
-                        {confirmText}
-                    </button>
-                </div>
-            </div>
-        </div>
+        <Modal title={title} message={message} icon={type === 'danger' ? 'error' : type} onClose={onCancel}>
+            <Button variant="secondary" className="flex-1" onClick={onCancel}>{cancelText}</Button>
+            <Button variant={type === 'danger' ? 'destructive' : 'primary'} className="flex-1" onClick={onConfirm}>{confirmText}</Button>
+        </Modal>
     );
 }
