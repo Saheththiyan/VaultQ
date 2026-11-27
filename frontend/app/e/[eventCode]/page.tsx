@@ -36,6 +36,8 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
     const [questions, setQuestions] = useState<Question[]>([]);
     const [sent, setSent] = useState(false);
     const [serverError, setServerError] = useState('');
+    const [feedLoaded, setFeedLoaded] = useState(false);
+    const [voteError, setVoteError] = useState('');
     const [voted, setVoted] = useState<Set<string>>(new Set());
     useEffect(() => setVoted(loadVoted()), []);
 
@@ -55,7 +57,8 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
         if (pageState !== 'ready') return;
         api.get<Question[]>(`/api/events/${eventCode}/display`)
             .then(r => setQuestions(sortQuestions(r.data)))
-            .catch(() => { /* feed is optional; the composer still works */ });
+            .catch(() => { /* feed is optional; the composer still works */ })
+            .finally(() => setFeedLoaded(true));
 
         const socket = connectSocket();
         socket.emit('join:display', eventCode);
@@ -87,12 +90,17 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
             setVoted(prev => { const n = new Set(prev); on ? n.add(id) : n.delete(id); saveVoted(n); return n; });
             setQuestions(prev => sortQuestions(prev.map(q => q.id === id ? { ...q, vote_count: Math.max(0, (q.vote_count ?? 0) + (on ? 1 : -1)) } : q)));
         };
+        setVoteError('');
         apply(!was); // optimistic
         try {
             const r = await api.post<{ vote_count: number; voted: boolean }>(`/api/events/${eventCode}/questions/${id}/vote`, { voter_id: getVoterId() });
             setQuestions(prev => sortQuestions(prev.map(q => q.id === id ? { ...q, vote_count: r.data.vote_count } : q)));
             if (r.data.voted !== !was) setVoted(prev => { const n = new Set(prev); r.data.voted ? n.add(id) : n.delete(id); saveVoted(n); return n; });
-        } catch { apply(was); }
+        } catch {
+            apply(was);
+            setVoteError('Could not register your vote. Please try again.');
+            setTimeout(() => setVoteError(''), 4000);
+        }
     };
 
     const onSubmit = async (data: FormData) => {
@@ -167,7 +175,10 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
                     <h2 className="text-xs uppercase tracking-widest text-muted-foreground mb-3">
                         Live questions {questions.length > 0 && <span className="tabular-nums">· {questions.length}</span>}
                     </h2>
-                    {questions.length === 0 ? (
+                    {voteError && <p role="alert" className="mb-3 text-sm text-destructive">{voteError}</p>}
+                    {!feedLoaded ? (
+                        <div className="space-y-3" aria-busy="true">{[0, 1].map(i => <div key={i} className="h-16 animate-pulse2 rounded-2xl bg-card" />)}</div>
+                    ) : questions.length === 0 ? (
                         <p className="text-sm text-muted-foreground border border-dashed border-border rounded-2xl p-6 text-center">
                             Approved questions will appear here.
                         </p>
