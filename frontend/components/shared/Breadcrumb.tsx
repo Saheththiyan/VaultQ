@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SITE_URL } from '@/lib/site';
 
 export interface BreadcrumbItem {
     label: string;
@@ -12,7 +13,7 @@ interface BreadcrumbProps {
 }
 
 export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://vaultq.cse23.org';
+    const baseUrl = SITE_URL;
 
     const schema = {
         '@context': 'https://schema.org',

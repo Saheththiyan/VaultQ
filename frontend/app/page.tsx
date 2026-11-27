@@ -1,9 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogoMark } from '@/components/ui/logo';
 import { ArrowBigUp, ArrowRight, Check, EyeOff, Hash, ShieldCheck } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const SAMPLE = [
     { text: 'Will the midterm cover chapter 7?', pinned: true },

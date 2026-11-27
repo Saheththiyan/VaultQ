@@ -1,11 +1,12 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Signup',
-    description: 'Create a VaultQ admin account to start managing events and Q&A sessions',
+    title: 'Sign up',
+    description: 'Create a free VaultQ host account to run anonymous, moderated live Q&A in your lectures and events.',
+    alternates: { canonical: '/admin/signup' },
     robots: {
-        index: false, // Don't index admin pages
-        follow: false,
+        index: true,
+        follow: true,
     },
 };
 

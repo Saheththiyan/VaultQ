@@ -1,4 +1,5 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import { Archivo_Black, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 
@@ -7,11 +8,11 @@ const display = Archivo_Black({ subsets: ['latin'], weight: '400', variable: '--
 
 export const metadata: Metadata = {
     title: {
-        default: 'VaultQ - Private Moderated Live Q&A Platform',
+        default: 'VaultQ: Anonymous, Moderated Live Q&A for Classes and Events',
         template: '%s | VaultQ',
     },
-    description:
-        'VaultQ is a private, moderated live Q&A platform for events, webinars, and conferences. Submit questions anonymously, vote on the best ones, and let hosts keep the conversation focused.',
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
     keywords: [
         'VaultQ',
         'Q&A platform',
@@ -23,6 +24,10 @@ export const metadata: Metadata = {
         'real-time voting',
         'webinar Q&A',
         'conference questions',
+        'classroom Q&A',
+        'lecture questions',
+        'student questions',
+        'Slido alternative',
     ],
     authors: [{ name: 'VaultQ Team' }],
     creator: 'VaultQ',
@@ -32,15 +37,14 @@ export const metadata: Metadata = {
         address: false,
         telephone: false,
     },
-    metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'),
+    metadataBase: new URL(SITE_URL),
     icons: {
         icon: [{ url: '/logo.svg', type: 'image/svg+xml' }, { url: '/icon-48.png', sizes: '48x48', type: 'image/png' }],
         apple: '/apple-touch-icon.png',
     },
     openGraph: {
-        title: 'VaultQ - Private Moderated Live Q&A Platform',
-        description:
-            'Real-time Q&A platform for events and webinars. Engage your audience with professional moderated questions.',
+        title: 'VaultQ: Anonymous, Moderated Live Q&A',
+        description: 'Students ask anonymously, upvote the best questions, and the host approves what goes on the big screen.',
         url: '/',
         siteName: 'VaultQ',
         images: [
@@ -48,7 +52,7 @@ export const metadata: Metadata = {
                 url: '/og.png',
                 width: 1200,
                 height: 630,
-                alt: 'VaultQ - Live Q&A Platform',
+                alt: 'VaultQ logo: a yellow Q whose tail is a blue tick',
             },
         ],
         locale: 'en_US',
@@ -56,8 +60,8 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'VaultQ - Private Moderated Live Q&A Platform',
-        description: 'Real-time Q&A platform for events and webinars',
+        title: 'VaultQ: Anonymous, Moderated Live Q&A',
+        description: 'Students ask anonymously, upvote the best questions, and the host approves what goes on the big screen.',
         images: ['/og.png'],
     },
     robots: {
@@ -72,27 +76,30 @@ export const metadata: Metadata = {
         },
     },
     verification: {
-        // Add your verification tokens here when available
-        // google: 'your-google-verification-token',
-        // yandex: 'your-yandex-verification-token',
-        // bing: 'your-bing-verification-token',
+        google: 'cC8CEhWcrQs0T9NIXVMHKzIOovy7aazbY9SC5_diktQ',
     },
 };
 
-const websiteSchema = {
+export const viewport: Viewport = {
+    themeColor: '#FBFBF8',
+};
+
+const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'VaultQ',
-    description: 'Private moderated live Q&A platform for events, webinars, and conferences.',
-    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://vaultq.cse23.org',
-    potentialAction: {
-        '@type': 'SearchAction',
-        target: {
-            '@type': 'EntryPoint',
-            urlTemplate: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://vaultq.cse23.org'}/e/{event_code}`,
+    '@graph': [
+        { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, url: SITE_URL, name: SITE_NAME, description: SITE_DESCRIPTION, publisher: { '@id': `${SITE_URL}/#org` }, inLanguage: 'en' },
+        { '@type': 'Organization', '@id': `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon-512.png` },
+        {
+            '@type': 'WebApplication',
+            name: SITE_NAME,
+            url: SITE_URL,
+            description: SITE_DESCRIPTION,
+            applicationCategory: 'EducationalApplication',
+            operatingSystem: 'Any (web browser)',
+            browserRequirements: 'Requires JavaScript',
+            featureList: ['Anonymous questions', 'Moderation queue', 'Upvoting', 'Live projector display', 'QR code join'],
         },
-        'query-input': 'required name=event_code',
-    },
+    ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -101,7 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <body className="font-sans">
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
                 />
                 {children}
             </body>

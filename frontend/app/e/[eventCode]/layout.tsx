@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 
 type Props = {
     params: { eventCode: string };
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
         if (response.ok) {
             const event = await response.json();
-            const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+            const baseUrl = SITE_URL;
 
             return {
                 title: event.title || `Event ${eventCode}`,
