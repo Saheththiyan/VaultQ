@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { CheckCircle2, Loader2, Pin, SearchX, Send } from 'lucide-react';
+import { CheckCircle2, ChevronUp, Loader2, Pin, SearchX, Send } from 'lucide-react';
 import api from '@/lib/api';
 import { connectSocket, disconnectSocket } from '@/lib/socket';
 import { Event, Question } from '@/types';
+import { getVoterId, loadVoted, saveVoted } from '@/lib/voter';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -20,11 +21,12 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 type PageState = 'loading' | 'not_found' | 'ready';
 
+// Same order as the API: pinned, then most votes, then oldest.
 const sortQuestions = (qs: Question[]) =>
     [...qs].sort((a, b) =>
-        a.is_pinned !== b.is_pinned
-            ? a.is_pinned ? -1 : 1
-            : new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        a.is_pinned !== b.is_pinned ? (a.is_pinned ? -1 : 1)
+        : (b.vote_count ?? 0) - (a.vote_count ?? 0)
+        || new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
     );
 
 export default function ParticipantPage({ params }: { params: { eventCode: string } }) {
@@ -34,6 +36,8 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
     const [questions, setQuestions] = useState<Question[]>([]);
     const [sent, setSent] = useState(false);
     const [serverError, setServerError] = useState('');
+    const [voted, setVoted] = useState<Set<string>>(new Set());
+    useEffect(() => setVoted(loadVoted()), []);
 
     const { register, handleSubmit, watch, reset, formState: { errors, isSubmitting } } = useForm<FormData>({
         resolver: zodResolver(schema),
@@ -58,20 +62,38 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
         const onVisible = (q: Question) =>
             setQuestions(prev => sortQuestions(prev.some(x => x.id === q.id) ? prev.map(x => x.id === q.id ? q : x) : [...prev, q]));
         const onGone = (q: { id: string }) => setQuestions(prev => prev.filter(x => x.id !== q.id));
+        const onVoted = ({ id, vote_count }: { id: string; vote_count: number }) =>
+            setQuestions(prev => sortQuestions(prev.map(q => q.id === id ? { ...q, vote_count } : q)));
         const onPinned = ({ id }: { id: string | null }) =>
             setQuestions(prev => sortQuestions(prev.map(q => ({ ...q, is_pinned: q.id === id }))));
         socket.on('question:visible', onVisible);
         socket.on('question:hidden', onGone);
         socket.on('question:removed', onGone);
         socket.on('question:pinned', onPinned);
+        socket.on('question:voted', onVoted);
         return () => {
             socket.off('question:visible', onVisible);
             socket.off('question:hidden', onGone);
             socket.off('question:removed', onGone);
             socket.off('question:pinned', onPinned);
+            socket.off('question:voted', onVoted);
             disconnectSocket();
         };
     }, [pageState, eventCode]);
+
+    const toggleVote = async (id: string) => {
+        const was = voted.has(id);
+        const apply = (on: boolean) => {
+            setVoted(prev => { const n = new Set(prev); on ? n.add(id) : n.delete(id); saveVoted(n); return n; });
+            setQuestions(prev => sortQuestions(prev.map(q => q.id === id ? { ...q, vote_count: Math.max(0, (q.vote_count ?? 0) + (on ? 1 : -1)) } : q)));
+        };
+        apply(!was); // optimistic
+        try {
+            const r = await api.post<{ vote_count: number; voted: boolean }>(`/api/events/${eventCode}/questions/${id}/vote`, { voter_id: getVoterId() });
+            setQuestions(prev => sortQuestions(prev.map(q => q.id === id ? { ...q, vote_count: r.data.vote_count } : q)));
+            if (r.data.voted !== !was) setVoted(prev => { const n = new Set(prev); r.data.voted ? n.add(id) : n.delete(id); saveVoted(n); return n; });
+        } catch { apply(was); }
+    };
 
     const onSubmit = async (data: FormData) => {
         setServerError('');
@@ -155,7 +177,19 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
                                 <li key={q.id} className="animate-fade-in">
                                     <Card className={`p-4 ${q.is_pinned ? 'border-primary/50' : ''}`}>
                                         {q.is_pinned && <Badge tone="primary" className="mb-2"><Pin className="h-3 w-3" /> Pinned</Badge>}
-                                        <p className="leading-relaxed">{q.content}</p>
+                                        <div className="flex items-start gap-4">
+                                            <p className="flex-1 leading-relaxed">{q.content}</p>
+                                            <button
+                                                onClick={() => toggleVote(q.id)}
+                                                aria-pressed={voted.has(q.id)}
+                                                aria-label={`Upvote, ${q.vote_count ?? 0} votes`}
+                                                className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-xs font-medium tabular-nums transition active:scale-95 ${
+                                                    voted.has(q.id) ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'}`}
+                                            >
+                                                <ChevronUp className="h-4 w-4" />
+                                                {q.vote_count ?? 0}
+                                            </button>
+                                        </div>
                                     </Card>
                                 </li>
                             ))}

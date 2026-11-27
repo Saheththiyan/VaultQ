@@ -5,6 +5,7 @@ export interface Question {
     status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'ANSWERED';
     is_visible: boolean;
     is_pinned: boolean;
+    vote_count: number;
     created_at: string;
 }
 

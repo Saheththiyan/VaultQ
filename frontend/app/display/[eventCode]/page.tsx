@@ -2,19 +2,22 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Pin } from 'lucide-react';
+import { ChevronUp, Pin } from 'lucide-react';
 import api from '@/lib/api';
 import { connectSocket, disconnectSocket } from '@/lib/socket';
 import { Question } from '@/types';
 import { Badge } from '@/components/ui/badge';
 
-// Pinned first, then oldest first so the room answers in order.
+// Pinned first, then most votes, then oldest (same order as the API).
 const sortQuestions = (qs: Question[]) =>
     [...qs].sort((a, b) =>
-        a.is_pinned !== b.is_pinned
-            ? a.is_pinned ? -1 : 1
-            : new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        a.is_pinned !== b.is_pinned ? (a.is_pinned ? -1 : 1)
+        : (b.vote_count ?? 0) - (a.vote_count ?? 0)
+        || new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
     );
+
+const Votes = ({ n, className = '' }: { n: number; className?: string }) =>
+    n > 0 ? <span className={`inline-flex items-center gap-1 rounded-full bg-primary/15 px-3 py-1 font-medium tabular-nums text-primary ${className}`}><ChevronUp className="h-4 w-4" />{n}</span> : null;
 
 function JoinPanel({ eventCode, host, origin, compact }: { eventCode: string; host: string; origin: string; compact?: boolean }) {
     return (
@@ -62,6 +65,8 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
         const onVisible = (q: Question) =>
             setQuestions(prev => sortQuestions(prev.some(x => x.id === q.id) ? prev.map(x => x.id === q.id ? q : x) : [...prev, q]));
         const onGone = (q: { id: string }) => setQuestions(prev => prev.filter(x => x.id !== q.id));
+        const onVoted = ({ id, vote_count }: { id: string; vote_count: number }) =>
+            setQuestions(prev => sortQuestions(prev.map(q => q.id === id ? { ...q, vote_count } : q)));
         const onPinned = ({ id }: { id: string | null }) =>
             setQuestions(prev => sortQuestions(prev.map(q => ({ ...q, is_pinned: q.id === id }))));
 
@@ -69,6 +74,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
         socket.on('question:hidden', onGone);
         socket.on('question:removed', onGone);
         socket.on('question:pinned', onPinned);
+        socket.on('question:voted', onVoted);
         return () => {
             socket.off('connect', onConnect);
             socket.off('disconnect', onDisconnect);
@@ -76,6 +82,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
             socket.off('question:hidden', onGone);
             socket.off('question:removed', onGone);
             socket.off('question:pinned', onPinned);
+            socket.off('question:voted', onVoted);
             disconnectSocket();
         };
     }, [fetchQuestions, eventCode]);
@@ -107,9 +114,10 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
                         <div className="min-w-0 space-y-[2.5vh]">
                             {/* Spotlight: the question currently being answered */}
                             <article key={spotlight.id} className="animate-pop rounded-3xl border border-primary/40 bg-card p-[3vw] shadow-2xl shadow-primary/10">
-                                {spotlight.is_pinned && (
-                                    <Badge tone="primary" className="mb-4 text-sm"><Pin className="h-3.5 w-3.5" /> Now answering</Badge>
-                                )}
+                                <div className="mb-4 flex items-center gap-3 empty:hidden">
+                                    {spotlight.is_pinned && <Badge tone="primary" className="text-sm"><Pin className="h-3.5 w-3.5" /> Now answering</Badge>}
+                                    <Votes n={spotlight.vote_count} className="text-base" />
+                                </div>
                                 <p className="font-display text-[clamp(1.75rem,4vw,4rem)] leading-[1.15] break-words">{spotlight.content}</p>
                             </article>
 
@@ -119,7 +127,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
                                     <ul className="space-y-3 max-h-[38vh] overflow-y-auto pr-2" aria-live="polite">
                                         {queue.map(q => (
                                             <li key={q.id} className="animate-fade-in rounded-2xl border border-border bg-card/60 px-[2vw] py-[1.5vh] text-[clamp(1rem,1.8vw,1.75rem)] leading-snug break-words">
-                                                {q.content}
+                                                <div className="flex items-start justify-between gap-4"><span>{q.content}</span><Votes n={q.vote_count} className="shrink-0 text-sm" /></div>
                                             </li>
                                         ))}
                                     </ul>
