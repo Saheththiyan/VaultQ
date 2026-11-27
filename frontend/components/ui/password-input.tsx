@@ -15,7 +15,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, React.InputHTMLA
                     type="button"
                     onClick={() => setShow(v => !v)}
                     aria-label={show ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-3 flex items-center text-muted-foreground hover:text-foreground transition"
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground transition"
                 >
                     {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
