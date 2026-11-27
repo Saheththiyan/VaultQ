@@ -158,14 +158,14 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
                         />
                         <div className="flex items-center justify-between text-xs">
                             <span className="text-destructive" role="alert">{errors.content?.message}</span>
-                            <span className={`tabular-nums ${length > MAX - 50 ? 'text-amber-400' : 'text-muted-foreground'}`}>{length}/{MAX}</span>
+                            <span className={`tabular-nums ${length > MAX - 50 ? 'font-bold text-amber-800' : 'text-muted-foreground'}`}>{length}/{MAX}</span>
                         </div>
                         {serverError && <p className="text-sm text-destructive" role="alert">{serverError}</p>}
                         <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
                             {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                             {isSubmitting ? 'Sending…' : 'Send question'}
                         </Button>
-                        <p aria-live="polite" className="min-h-5 text-center text-sm text-emerald-400">
+                        <p aria-live="polite" className="min-h-5 text-center text-sm font-bold text-emerald-800">
                             {sent && <span className="inline-flex items-center gap-1.5 animate-pop"><CheckCircle2 className="h-4 w-4" /> Sent! It will show below once approved.</span>}
                         </p>
                     </form>
@@ -177,7 +177,7 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
                     </h2>
                     {voteError && <p role="alert" className="mb-3 text-sm text-destructive">{voteError}</p>}
                     {!feedLoaded ? (
-                        <div className="space-y-3" aria-busy="true">{[0, 1].map(i => <div key={i} className="h-16 animate-pulse2 rounded-2xl bg-card" />)}</div>
+                        <div className="space-y-3" aria-busy="true">{[0, 1].map(i => <div key={i} className="h-16 animate-pulse2 rounded-lg border-2 border-foreground/20 bg-card" />)}</div>
                     ) : questions.length === 0 ? (
                         <p className="text-sm text-muted-foreground border border-dashed border-border rounded-2xl p-6 text-center">
                             Approved questions will appear here.
@@ -186,7 +186,7 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
                         <ul className="space-y-3" aria-live="polite">
                             {questions.map(q => (
                                 <li key={q.id} className="animate-fade-in">
-                                    <Card className={`p-4 ${q.is_pinned ? 'border-primary/50' : ''}`}>
+                                    <Card className={`p-4 ${q.is_pinned ? 'bg-highlight-soft' : ''}`}>
                                         {q.is_pinned && <Badge tone="primary" className="mb-2"><Pin className="h-3 w-3" /> Pinned</Badge>}
                                         <div className="flex items-start gap-4">
                                             <p className="flex-1 leading-relaxed">{q.content}</p>
@@ -194,8 +194,8 @@ export default function ParticipantPage({ params }: { params: { eventCode: strin
                                                 onClick={() => toggleVote(q.id)}
                                                 aria-pressed={voted.has(q.id)}
                                                 aria-label={`Upvote, ${q.vote_count ?? 0} votes`}
-                                                className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-xs font-medium tabular-nums transition active:scale-95 ${
-                                                    voted.has(q.id) ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:border-primary/50 hover:text-foreground'}`}
+                                                className={`flex min-h-[44px] min-w-[44px] shrink-0 flex-col items-center justify-center rounded-lg border-2 border-foreground px-2 text-xs font-bold tabular-nums transition active:scale-95 ${
+                                                    voted.has(q.id) ? 'bg-highlight shadow-hard-sm' : 'bg-card hover:bg-highlight-soft'}`}
                                             >
                                                 <ChevronUp className="h-4 w-4" />
                                                 {q.vote_count ?? 0}

@@ -2,15 +2,15 @@ import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
-const badgeVariants = cva('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium', {
+const badgeVariants = cva('inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-foreground px-2.5 py-0.5 text-xs font-bold', {
     variants: {
         tone: {
-            neutral: 'bg-secondary text-secondary-foreground',
-            primary: 'bg-primary/15 text-primary',
-            success: 'bg-emerald-500/15 text-emerald-400',
-            warning: 'bg-amber-500/15 text-amber-400',
-            danger: 'bg-red-500/15 text-red-400',
-            info: 'bg-sky-500/15 text-sky-400',
+            neutral: 'bg-card text-foreground',
+            primary: 'bg-highlight text-foreground',
+            success: 'bg-emerald-200 text-emerald-950',
+            warning: 'bg-amber-200 text-amber-950',
+            danger: 'bg-red-200 text-red-950',
+            info: 'bg-sky-200 text-sky-950',
         },
     },
     defaultVariants: { tone: 'neutral' },

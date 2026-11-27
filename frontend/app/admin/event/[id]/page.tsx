@@ -133,7 +133,7 @@ export default function EventModerationPage({ params }: { params: { id: string }
 
     return (
         <div className="min-h-screen">
-            <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
+            <header className="sticky top-0 z-10 border-b-2 border-foreground bg-background">
                 <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
                     <Link href="/admin/dashboard" aria-label="Back to events" className={buttonVariants({ variant: 'ghost', size: 'sm' })}><ArrowLeft className="h-4 w-4" /></Link>
                     <div className="min-w-0 flex-1">
@@ -151,7 +151,7 @@ export default function EventModerationPage({ params }: { params: { id: string }
 
             <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
                 <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div role="tablist" className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-card p-1 sm:flex">
+                    <div role="tablist" className="grid grid-cols-4 gap-1 rounded-lg border-2 border-foreground bg-card p-1 shadow-hard-sm sm:flex">
                         {(['PENDING', 'APPROVED', 'REJECTED', 'ANSWERED'] as Tab[]).map(t => (
                             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
                                 className={cn('flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-1 py-2 text-xs font-medium transition sm:flex-row sm:gap-2 sm:px-4 sm:text-sm',
@@ -169,7 +169,7 @@ export default function EventModerationPage({ params }: { params: { id: string }
                 </div>
 
                 {loading ? (
-                    <div className="space-y-3" aria-busy="true">{[0, 1, 2].map(i => <div key={i} className="h-24 animate-pulse2 rounded-2xl bg-card" />)}</div>
+                    <div className="space-y-3" aria-busy="true">{[0, 1, 2].map(i => <div key={i} className="h-24 animate-pulse2 rounded-lg border-2 border-foreground/20 bg-card" />)}</div>
                 ) : filtered.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
                         No {tab.toLowerCase()} questions{search ? ' matching your search' : ''}.
@@ -178,7 +178,7 @@ export default function EventModerationPage({ params }: { params: { id: string }
                     <ul className="space-y-3">
                         {filtered.map(q => (
                             <li key={q.id} className="animate-fade-in">
-                                <Card className="group p-4 transition hover:border-primary/30">
+                                <Card className="group p-4">
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
                                         <div className="min-w-0 flex-1">
                                             {editingId === q.id ? (

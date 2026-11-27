@@ -3,45 +3,30 @@
 @tailwind utilities;
 
 @layer base {
+    /* Notebook: ruled paper, ink-black outlines, hard offset shadows, highlighter yellow for pins/votes */
     :root {
-        --background: 0 0% 100%;
-        --foreground: 224 71.4% 4.1%;
+        --background: 60 23% 98%;
+        --foreground: 0 0% 7%;
         --card: 0 0% 100%;
-        --card-foreground: 224 71.4% 4.1%;
-        --primary: 262 83% 58%;
-        --primary-foreground: 210 20% 98%;
-        --secondary: 220 14.3% 95.9%;
-        --secondary-foreground: 220.9 39.3% 11%;
-        --muted: 220 14.3% 95.9%;
-        --muted-foreground: 220 8.9% 46.1%;
-        --accent: 220 14.3% 95.9%;
-        --accent-foreground: 220.9 39.3% 11%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 210 20% 98%;
-        --border: 220 13% 91%;
-        --input: 220 13% 91%;
-        --ring: 262 83% 58%;
-        --radius: 0.75rem;
-    }
-
-    .dark {
-        --background: 240 10% 4%;
-        --foreground: 40 20% 96%;
-        --card: 240 8% 8%;
-        --card-foreground: 40 20% 96%;
-        --primary: 262 80% 66%;
+        --card-foreground: 0 0% 7%;
+        --primary: 231 99% 62%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 240 6% 14%;
-        --secondary-foreground: 40 20% 96%;
-        --muted: 240 6% 14%;
-        --muted-foreground: 240 5% 62%;
-        --accent: 240 6% 14%;
-        --accent-foreground: 40 20% 96%;
-        --destructive: 0 62.8% 50%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 240 6% 17%;
-        --input: 240 6% 17%;
-        --ring: 262 80% 66%;
+        --secondary: 60 12% 93%;
+        --secondary-foreground: 0 0% 7%;
+        --muted: 60 12% 93%;
+        --muted-foreground: 0 0% 30%;
+        --accent: 56 100% 68%;
+        --accent-foreground: 0 0% 7%;
+        --highlight: 56 100% 68%;
+        --highlight-soft: 55 100% 88%;
+        --rule: 217 56% 93%;
+        --destructive: 4 75% 42%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 0 0% 7%;
+        --input: 0 0% 7%;
+        --ring: 231 99% 62%;
+        --radius: 0.5rem;
+        color-scheme: light;
     }
 }
 
@@ -52,6 +37,15 @@
 
     body {
         @apply bg-background text-foreground font-sans antialiased;
+        /* ruled notebook paper */
+        background-image: linear-gradient(hsl(var(--rule)) 1px, transparent 1px);
+        background-size: 100% 28px;
+    }
+}
+
+@layer components {
+    .raised {
+        @apply border-2 border-foreground shadow-hard-sm hover:-translate-x-px hover:-translate-y-px hover:shadow-hard active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
     }
 }
 
@@ -65,7 +59,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full;
+    @apply bg-foreground/40 rounded-full;
 }
 
 @media (prefers-reduced-motion: reduce) {

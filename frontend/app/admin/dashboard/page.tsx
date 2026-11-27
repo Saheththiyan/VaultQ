@@ -135,7 +135,7 @@ export default function AdminDashboard() {
 
     return (
         <div className="min-h-screen">
-            <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
+            <header className="sticky top-0 z-10 border-b-2 border-foreground bg-background">
                 <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
                     <div className="flex items-center gap-3">
                         <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
@@ -165,7 +165,7 @@ export default function AdminDashboard() {
 
                 {loading ? (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-                        {[0, 1, 2].map(i => <div key={i} className="h-44 animate-pulse2 rounded-2xl bg-card" />)}
+                        {[0, 1, 2].map(i => <div key={i} className="h-44 animate-pulse2 rounded-lg border-2 border-foreground/20 bg-card" />)}
                     </div>
                 ) : events.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
@@ -174,7 +174,7 @@ export default function AdminDashboard() {
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {events.map(ev => (
-                            <Card key={ev.id} className="group p-5 transition hover:border-primary/40">
+                            <Card key={ev.id} className="group p-5 transition hover:-translate-y-0.5 hover:shadow-hard-lg">
                                 <div className="mb-4 flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <h2 className="truncate font-semibold">{ev.title}</h2>
@@ -206,13 +206,13 @@ export default function AdminDashboard() {
 
             <Dialog.Root open={!!qrModal} onOpenChange={o => !o && setQrModal(null)}>
                 <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-fade-in" />
-                    <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-8 text-center shadow-2xl animate-pop focus:outline-none">
+                    <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 animate-fade-in" />
+                    <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg border-2 border-foreground bg-card p-8 text-center shadow-hard-lg animate-pop focus:outline-none">
                         {qrModal && (
                             <>
                                 <Dialog.Title className="font-display text-3xl">{qrModal.title}</Dialog.Title>
                                 <Dialog.Description className="mb-6 mt-1 text-sm text-muted-foreground">Scan to submit a question</Dialog.Description>
-                                <div className="mb-4 inline-block rounded-xl bg-white p-4">
+                                <div className="mb-4 inline-block rounded-lg border-2 border-foreground bg-white p-4">
                                     <QRCodeSVG id="qr-code-svg" value={`${origin}/e/${qrModal.event_code}`} size={200} />
                                 </div>
                                 <p className="mb-1 font-mono text-lg font-bold tracking-widest text-primary">{qrModal.event_code}</p>

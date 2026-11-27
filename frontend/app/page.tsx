@@ -21,7 +21,6 @@ const STEPS = ['Create an event and share the code', 'Students ask anonymously f
 export default function HomePage() {
     return (
         <div className="min-h-screen overflow-hidden">
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[32rem] bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--primary)/0.18),transparent)]" />
 
             <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
                 <div className="flex items-center gap-2.5">
@@ -35,7 +34,7 @@ export default function HomePage() {
                 <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-14 lg:grid-cols-2 lg:pt-24">
                     <div className="animate-fade-in">
                         <Badge tone="primary" className="mb-6">Live Q&amp;A · Anonymous · Moderated</Badge>
-                        <h1 className="font-display text-6xl leading-[1.02] sm:text-7xl">Questions worth <em className="text-primary">asking</em>, answered in the room.</h1>
+                        <h1 className="font-display text-5xl leading-[1.05] tracking-tight sm:text-6xl">Questions worth <mark className="bg-highlight px-1.5 text-foreground">asking</mark>, answered in the room.</h1>
                         <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
                             Let your class ask anonymously. You review, surface the best, and keep the conversation focused. No noise, no chaos.
                         </p>
@@ -47,14 +46,14 @@ export default function HomePage() {
 
                     {/* static product preview */}
                     <div aria-hidden className="relative animate-slide-up">
-                        <div className="rounded-3xl border border-border bg-card/70 p-5 shadow-2xl shadow-black/40 backdrop-blur">
+                        <div className="rounded-xl border-2 border-foreground bg-card p-5 shadow-hard-lg lg:rotate-1">
                             <div className="mb-4 flex items-center justify-between text-xs text-muted-foreground">
                                 <span className="font-display text-lg text-foreground">CS101 Guest Lecture</span>
-                                <span className="flex items-center gap-1.5"><span className="h-2 w-2 animate-pulse2 rounded-full bg-emerald-400" /> Live</span>
+                                <span className="flex items-center gap-1.5"><span className="h-2 w-2 animate-pulse2 rounded-full bg-emerald-500" /> Live</span>
                             </div>
                             <ul className="space-y-3">
                                 {SAMPLE.map(q => (
-                                    <li key={q.text} className={cn('rounded-2xl border bg-background/60 p-4 text-sm leading-relaxed', q.pinned ? 'border-primary/50' : 'border-border')}>
+                                    <li key={q.text} className={cn('rounded-lg border-2 border-foreground p-4 text-sm leading-relaxed', q.pinned ? 'bg-highlight-soft' : 'bg-card')}>
                                         {q.pinned && <Badge tone="primary" className="mb-2">Now answering</Badge>}
                                         <p>{q.text}</p>
                                     </li>
@@ -67,9 +66,9 @@ export default function HomePage() {
                 <section className="mx-auto max-w-6xl px-6 pb-24">
                     <div className="grid gap-4 md:grid-cols-3">
                         {FEATURES.map(({ icon: Icon, title, desc, wide }) => (
-                            <div key={title} className={cn('rounded-2xl border border-border bg-card/60 p-7 transition hover:border-primary/40', wide && 'md:col-span-2')}>
-                                <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary"><Icon className="h-5 w-5" /></div>
-                                <h2 className="font-display text-3xl">{title}</h2>
+                            <div key={title} className={cn('rounded-lg border-2 border-foreground bg-card p-7 shadow-hard transition hover:-translate-y-0.5 hover:shadow-hard-lg', wide && 'md:col-span-2')}>
+                                <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-lg border-2 border-foreground bg-highlight text-foreground"><Icon className="h-5 w-5" /></div>
+                                <h2 className="font-display text-2xl">{title}</h2>
                                 <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{desc}</p>
                             </div>
                         ))}
@@ -89,7 +88,7 @@ export default function HomePage() {
                 </section>
 
                 <section className="mx-auto max-w-6xl px-6 pb-24">
-                    <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-primary/25 bg-primary/10 p-8 sm:flex-row sm:items-center sm:p-12">
+                    <div className="flex flex-col items-start justify-between gap-6 rounded-xl border-2 border-foreground bg-highlight p-8 shadow-hard-lg sm:flex-row sm:items-center sm:p-12">
                         <div>
                             <p className="mb-1 text-xs uppercase tracking-widest text-muted-foreground">For organisers</p>
                             <h2 className="font-display text-4xl">Want to host an event?</h2>

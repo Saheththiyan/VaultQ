@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
     return (
         <AuthShell crumb="Sign In" title="Welcome back" subtitle="Sign in to manage your events">
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-                {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-red-400">{error}</p>}
+                {error && <p role="alert" className="rounded-lg border-2 border-foreground bg-red-200 px-4 py-3 text-sm font-medium text-red-950">{error}</p>}
                 <div className="space-y-1.5">
                     <label htmlFor="email" className="text-sm font-medium">Email</label>
                     <Input id="email" type="email" autoComplete="email" placeholder="admin@example.com" aria-invalid={!!errors.email} {...register('email')} />

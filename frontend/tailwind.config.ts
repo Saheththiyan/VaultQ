@@ -7,7 +7,7 @@ module.exports = {
         extend: {
             fontFamily: {
                 sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-                display: ['var(--font-display)', 'Georgia', 'serif'],
+                display: ['var(--font-display)', '"Arial Black"', 'sans-serif'],
             },
             colors: {
                 border: 'hsl(var(--border))', input: 'hsl(var(--input))', ring: 'hsl(var(--ring))',
@@ -18,6 +18,12 @@ module.exports = {
                 muted: { DEFAULT: 'hsl(var(--muted))', foreground: 'hsl(var(--muted-foreground))' },
                 accent: { DEFAULT: 'hsl(var(--accent))', foreground: 'hsl(var(--accent-foreground))' },
                 card: { DEFAULT: 'hsl(var(--card))', foreground: 'hsl(var(--card-foreground))' },
+                highlight: { DEFAULT: 'hsl(var(--highlight))', soft: 'hsl(var(--highlight-soft))' },
+            },
+            boxShadow: {
+                hard: '4px 4px 0 0 hsl(var(--foreground))',
+                'hard-sm': '2px 2px 0 0 hsl(var(--foreground))',
+                'hard-lg': '6px 6px 0 0 hsl(var(--foreground))',
             },
             borderRadius: { lg: 'var(--radius)', md: 'calc(var(--radius) - 2px)', sm: 'calc(var(--radius) - 4px)' },
             keyframes: {

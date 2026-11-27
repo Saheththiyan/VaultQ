@@ -17,12 +17,12 @@ const sortQuestions = (qs: Question[]) =>
     );
 
 const Votes = ({ n, className = '' }: { n: number; className?: string }) =>
-    n > 0 ? <span className={`inline-flex items-center gap-1 rounded-full bg-primary/15 px-3 py-1 font-medium tabular-nums text-primary ${className}`}><ChevronUp className="h-4 w-4" />{n}</span> : null;
+    n > 0 ? <span className={`inline-flex items-center gap-1 rounded-full border-2 border-foreground bg-highlight px-3 py-1 font-bold tabular-nums text-foreground ${className}`}><ChevronUp className="h-4 w-4" />{n}</span> : null;
 
 function JoinPanel({ eventCode, host, origin, compact }: { eventCode: string; host: string; origin: string; compact?: boolean }) {
     return (
         <div className="text-center">
-            <div className="inline-block rounded-2xl bg-white p-4 shadow-2xl">
+            <div className="inline-block rounded-lg border-2 border-foreground bg-white p-4 shadow-hard">
                 {/* viewBox scaling: size follows the container, no window.innerWidth needed */}
                 <QRCodeSVG value={`${origin}/e/${eventCode}`} className="h-auto w-full" style={{ width: compact ? 'min(22vw, 22vh)' : 'min(40vw, 40vh)' }} />
             </div>
@@ -99,7 +99,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
                     <Badge className="font-mono ml-2">{eventCode}</Badge>
                 </div>
                 <div className="flex items-center gap-2 text-xs text-muted-foreground" role="status">
-                    <span className={`h-2 w-2 rounded-full ${connected ? 'bg-emerald-400 animate-pulse2' : 'bg-red-500'}`} />
+                    <span className={`h-2 w-2 rounded-full ${connected ? 'bg-emerald-500 animate-pulse2' : 'bg-red-500'}`} />
                     {connected ? 'Live' : 'Reconnecting…'}
                 </div>
             </header>
@@ -113,7 +113,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
                     <div className="w-full max-w-[1800px] grid gap-[3vw] lg:grid-cols-[1fr_auto] items-start">
                         <div className="min-w-0 space-y-[2.5vh]">
                             {/* Spotlight: the question currently being answered */}
-                            <article key={spotlight.id} className="animate-pop rounded-3xl border border-primary/40 bg-card p-[3vw] shadow-2xl shadow-primary/10">
+                            <article key={spotlight.id} className="animate-pop rounded-xl border-[3px] border-foreground bg-highlight-soft p-[3vw] shadow-hard-lg">
                                 <div className="mb-4 flex items-center gap-3 empty:hidden">
                                     {spotlight.is_pinned && <Badge tone="primary" className="text-sm"><Pin className="h-3.5 w-3.5" /> Now answering</Badge>}
                                     <Votes n={spotlight.vote_count} className="text-base" />
@@ -126,7 +126,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
                                     <h2 className="text-xs uppercase tracking-widest text-muted-foreground pt-2">Up next · {queue.length}</h2>
                                     <ul className="space-y-3 max-h-[38vh] overflow-y-auto pr-2" aria-live="polite">
                                         {queue.map(q => (
-                                            <li key={q.id} className="animate-fade-in rounded-2xl border border-border bg-card/60 px-[2vw] py-[1.5vh] text-[clamp(1rem,1.8vw,1.75rem)] leading-snug break-words">
+                                            <li key={q.id} className="animate-fade-in rounded-lg border-2 border-foreground bg-card shadow-hard-sm px-[2vw] py-[1.5vh] text-[clamp(1rem,1.8vw,1.75rem)] leading-snug break-words">
                                                 <div className="flex items-start justify-between gap-4"><span>{q.content}</span><Votes n={q.vote_count} className="shrink-0 text-sm" /></div>
                                             </li>
                                         ))}
