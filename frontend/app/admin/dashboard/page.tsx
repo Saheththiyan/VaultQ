@@ -6,7 +6,14 @@ import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import api from '@/lib/api';
 import { Event } from '@/types';
+import * as Dialog from '@radix-ui/react-dialog';
+import { Download, ExternalLink, LogOut, Plus, QrCode, Trash2, Loader2, Copy } from 'lucide-react';
 import { Alert, Confirm } from '@/components/shared/Alert';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export default function AdminDashboard() {
     const router = useRouter();
@@ -122,139 +129,105 @@ export default function AdminDashboard() {
         img.src = url;
     };
 
+    const copyLink = (ev: Event) => navigator.clipboard?.writeText(`${origin}/e/${ev.event_code}`)
+        .then(() => setAlert({ title: 'Link copied', message: `${origin}/e/${ev.event_code}`, type: 'success' }))
+        .catch(() => setAlert({ title: 'Copy failed', message: 'Copy the link manually from the QR dialog.', type: 'warning' }));
+
     return (
-        <div className="min-h-screen bg-slate-950 text-white">
-            {/* Header */}
-            <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
-                <div className="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                        <img src="/logo.png" alt="VaultQ" className="w-6 h-6 sm:w-8 sm:h-8 object-contain" />
-                        <span className="font-semibold text-base sm:text-lg">VaultQ Admin</span>
+        <div className="min-h-screen">
+            <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
+                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+                    <div className="flex items-center gap-3">
+                        <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+                        <span className="font-display text-2xl">VaultQ</span>
                     </div>
-                    <button onClick={logout} className="text-slate-400 hover:text-white text-xs sm:text-sm transition px-2 sm:px-3 py-1.5 rounded-lg hover:bg-slate-800">
-                        Sign out
-                    </button>
+                    <Button variant="ghost" size="sm" onClick={logout}><LogOut className="h-4 w-4" /> Sign out</Button>
                 </div>
             </header>
 
-            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-8">
-                {/* Create event */}
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8">
-                    <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Create New Event</h2>
-                    <form onSubmit={createEvent} className="flex flex-col sm:flex-row gap-3">
-                        <input
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Event title (e.g. Annual Conf 2025)"
-                            className="flex-1 px-3 sm:px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-500 transition text-sm sm:text-base"
-                        />
-                        <button
-                            type="submit"
-                            disabled={creating || !title.trim()}
-                            className="px-6 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-all text-sm sm:text-base whitespace-nowrap"
-                        >
-                            {creating ? 'Creating…' : 'Create'}
-                        </button>
-                    </form>
-                    {error && <p className="text-red-400 text-xs sm:text-sm mt-2">{error}</p>}
+            <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+                <div className="mb-10">
+                    <h1 className="font-display text-4xl sm:text-5xl">Your events</h1>
+                    <p className="mt-2 text-muted-foreground text-sm">{events.length} event{events.length === 1 ? '' : 's'}</p>
                 </div>
 
-                {/* Event list */}
-                <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4">Your Events</h2>
+                <Card className="mb-10 p-5">
+                    <form onSubmit={createEvent} className="flex flex-col gap-3 sm:flex-row">
+                        <label htmlFor="title" className="sr-only">Event title</label>
+                        <Input id="title" value={title} onChange={e => setTitle(e.target.value)} placeholder="New event title, e.g. CS101 Guest Lecture" className="flex-1" />
+                        <Button type="submit" disabled={creating || !title.trim()}>
+                            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                            {creating ? 'Creating…' : 'Create event'}
+                        </Button>
+                    </form>
+                    {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+                </Card>
+
                 {loading ? (
-                    <div className="text-center py-20 text-slate-500">Loading events…</div>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+                        {[0, 1, 2].map(i => <div key={i} className="h-44 animate-pulse2 rounded-2xl bg-card" />)}
+                    </div>
                 ) : events.length === 0 ? (
-                    <div className="text-center py-20 text-slate-500 border border-dashed border-slate-800 rounded-2xl">
-                        No events yet. Create one above.
+                    <div className="rounded-2xl border border-dashed border-border py-20 text-center text-muted-foreground">
+                        No events yet. Create your first one above.
                     </div>
                 ) : (
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {events.map((ev) => (
-                            <div key={ev.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 hover:border-violet-500/40 transition-all group">
-                                <div className="flex items-start justify-between mb-3">
-                                    <div>
-                                        <h3 className="font-semibold text-white group-hover:text-violet-300 transition">{ev.title}</h3>
-                                        <p className="text-xs text-slate-500 mt-0.5">{new Date(ev.created_at).toLocaleDateString()}</p>
+                        {events.map(ev => (
+                            <Card key={ev.id} className="group p-5 transition hover:border-primary/40">
+                                <div className="mb-4 flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <h2 className="truncate font-semibold">{ev.title}</h2>
+                                        <p className="mt-0.5 text-xs text-muted-foreground">{new Date(ev.created_at).toLocaleDateString()}</p>
                                     </div>
-                                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${ev.is_active ? 'bg-green-500/15 text-green-400' : 'bg-slate-700 text-slate-400'}`}>
-                                        {ev.is_active ? 'Active' : 'Inactive'}
-                                    </span>
+                                    <Badge tone={ev.is_active ? 'success' : 'neutral'}>{ev.is_active ? 'Active' : 'Inactive'}</Badge>
                                 </div>
 
-                                <div className="flex items-center gap-2 mb-4">
-                                    <code className="flex-1 text-sm bg-slate-800 text-violet-300 px-3 py-1.5 rounded-lg font-mono tracking-widest">
-                                        {ev.event_code}
-                                    </code>
-                                    <button
-                                        onClick={() => setQrModal(ev)}
-                                        className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition"
-                                        title="Show QR Code"
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                                        </svg>
-                                    </button>
+                                <div className="mb-4 flex items-center gap-2">
+                                    <code className="flex-1 rounded-lg bg-secondary px-3 py-2 font-mono text-sm tracking-widest text-primary">{ev.event_code}</code>
+                                    <Button variant="secondary" size="sm" onClick={() => copyLink(ev)} aria-label="Copy join link"><Copy className="h-4 w-4" /></Button>
+                                    <Button variant="secondary" size="sm" onClick={() => setQrModal(ev)} aria-label="Show QR code"><QrCode className="h-4 w-4" /></Button>
                                 </div>
 
                                 <div className="flex gap-2">
-                                    <Link
-                                        href={`/admin/event/${ev.id}`}
-                                        className="flex-1 text-center text-sm py-2 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 text-violet-300 transition font-medium"
-                                    >
-                                        Moderate
+                                    <Link href={`/admin/event/${ev.id}`} className={cn(buttonVariants({ variant: 'primary', size: 'sm' }), 'flex-1')}>Moderate</Link>
+                                    <Link href={`/display/${ev.event_code}`} target="_blank" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                                        Display <ExternalLink className="h-3.5 w-3.5" />
                                     </Link>
-                                    <Link
-                                        href={`/display/${ev.event_code}`}
-                                        target="_blank"
-                                        className="text-sm px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition"
-                                        title="Open display screen"
-                                    >
-                                        Display ↗
-                                    </Link>
-                                    <button
-                                        onClick={() => deleteEvent(ev.id)}
-                                        className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 transition"
-                                        title="Delete event"
-                                    >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                        </svg>
-                                    </button>
+                                    <Button variant="ghost" size="sm" onClick={() => deleteEvent(ev.id)} aria-label="Delete event" className="text-destructive hover:text-destructive">
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
                                 </div>
-                            </div>
+                            </Card>
                         ))}
                     </div>
                 )}
             </main>
 
-            {/* QR Modal */}
-            {qrModal && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setQrModal(null)}>
-                    <div className="bg-slate-900 border border-slate-700 rounded-2xl p-8 max-w-sm w-full text-center" onClick={(e) => e.stopPropagation()}>
-                        <h3 className="font-semibold text-xl mb-1">{qrModal.title}</h3>
-                        <p className="text-slate-400 text-sm mb-6">Scan to submit a question</p>
-                        <div className="inline-block bg-white p-4 rounded-xl mb-4">
-                            <QRCodeSVG id="qr-code-svg" value={`${origin}/e/${qrModal.event_code}`} size={200} />
-                        </div>
-                        <p className="text-violet-400 font-mono text-lg font-bold tracking-widest mb-4">{qrModal.event_code}</p>
-                        <p className="text-slate-500 text-xs break-all mb-4">{origin}/e/{qrModal.event_code}</p>
-                        <div className="flex gap-2">
-                            <button onClick={downloadQR} className="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-sm transition font-medium flex items-center justify-center gap-2">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                </svg>
-                                Download
-                            </button>
-                            <button onClick={() => setQrModal(null)} className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm transition">Close</button>
-                        </div>
-                    </div>
-                </div>
-            )}
+            <Dialog.Root open={!!qrModal} onOpenChange={o => !o && setQrModal(null)}>
+                <Dialog.Portal>
+                    <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm animate-fade-in" />
+                    <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-8 text-center shadow-2xl animate-pop focus:outline-none">
+                        {qrModal && (
+                            <>
+                                <Dialog.Title className="font-display text-3xl">{qrModal.title}</Dialog.Title>
+                                <Dialog.Description className="mb-6 mt-1 text-sm text-muted-foreground">Scan to submit a question</Dialog.Description>
+                                <div className="mb-4 inline-block rounded-xl bg-white p-4">
+                                    <QRCodeSVG id="qr-code-svg" value={`${origin}/e/${qrModal.event_code}`} size={200} />
+                                </div>
+                                <p className="mb-1 font-mono text-lg font-bold tracking-widest text-primary">{qrModal.event_code}</p>
+                                <p className="mb-6 break-all text-xs text-muted-foreground">{origin}/e/{qrModal.event_code}</p>
+                                <div className="flex gap-2">
+                                    <Button className="flex-1" onClick={downloadQR}><Download className="h-4 w-4" /> Download</Button>
+                                    <Button variant="secondary" className="flex-1" onClick={() => setQrModal(null)}>Close</Button>
+                                </div>
+                            </>
+                        )}
+                    </Dialog.Content>
+                </Dialog.Portal>
+            </Dialog.Root>
 
-            {/* Alert */}
             {alert && <Alert title={alert.title} message={alert.message} type={alert.type} onClose={() => setAlert(null)} />}
-
-            {/* Confirm Dialog */}
             {confirmDialog && <Confirm title={confirmDialog.title} message={confirmDialog.message} onConfirm={confirmDialog.onConfirm} onCancel={() => setConfirmDialog(null)} />}
         </div>
     );
