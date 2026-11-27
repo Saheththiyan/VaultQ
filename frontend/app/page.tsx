@@ -30,7 +30,10 @@ export default function HomePage() {
                     <LogoMark className="h-7 w-7" />
                     <span className="font-display text-2xl">VaultQ</span>
                 </div>
-                <Link href="/admin/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Sign in</Link>
+                <div className="flex items-center gap-2">
+                    <Link href="/admin/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Sign in</Link>
+                    <Link href="/admin/signup" className={buttonVariants({ size: 'sm' })}>Sign up</Link>
+                </div>
             </nav>
 
             <main className="relative">
