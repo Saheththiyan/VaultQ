@@ -31,6 +31,6 @@ export const getEventByCode = async (req: Request, res: Response): Promise<void>
     try {
         const event = await eventService.getEventByCode(req.params.eventCode);
         if (!event) { res.status(404).json({ error: 'Event not found' }); return; }
-        res.json(event);
+        res.json({ title: event.title, event_code: event.event_code, is_active: event.is_active });
     } catch { res.status(500).json({ error: 'Internal server error' }); }
 };

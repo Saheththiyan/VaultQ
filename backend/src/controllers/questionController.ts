@@ -3,8 +3,9 @@ import { questionService } from '../services/QuestionService';
 import { QuestionStatus } from '../entities/Question';
 
 const handleErr = (res: Response, err: unknown, fallbackStatus = 500): void => {
-    const msg = err instanceof Error ? err.message : 'Internal server error';
-    const status = msg.includes('not found') ? 404 : msg.includes('Only approved') ? 400 : msg.includes('Unauthorized') ? 403 : fallbackStatus;
+    const msg = err instanceof Error ? err.message : '';
+    const status = msg.includes('not found') ? 404 : msg.startsWith('Only ') ? 400 : msg.includes('Unauthorized') ? 403 : fallbackStatus;
+    if (status >= 500) { console.error(err); res.status(status).json({ error: 'Internal server error' }); return; }
     res.status(status).json({ error: msg });
 };
 

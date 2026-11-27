@@ -11,6 +11,11 @@ import eventRoutes from './routes/eventRoutes';
 import questionRoutes from './routes/questionRoutes';
 import publicRoutes from './routes/publicRoutes';
 
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+    console.error('JWT_SECRET must be set in production');
+    process.exit(1);
+}
+
 const app = express();
 const httpServer = http.createServer(app);
 

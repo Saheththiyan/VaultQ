@@ -1,5 +1,20 @@
 import { Server as HttpServer } from 'http';
 import { Server as SocketServer } from 'socket.io';
+import jwt from 'jsonwebtoken';
+import { EventRepository } from '../repositories/index';
+
+// Admin rooms carry unmoderated questions, so only the event's owner may join.
+export async function canJoinAdminRoom(cookieHeader: string | undefined, eventId: unknown): Promise<boolean> {
+    if (typeof eventId !== 'string' || !/^[0-9a-f-]{36}$/i.test(eventId)) return false;
+    const token = cookieHeader?.match(/(?:^|;\s*)admin_token=([^;]+)/)?.[1];
+    if (!token) return false;
+    try {
+        const { adminId } = jwt.verify(decodeURIComponent(token), process.env.JWT_SECRET || 'changeme') as { adminId: string };
+        return !!(await EventRepository.findOne({ where: { id: eventId, admin_id: adminId } }));
+    } catch {
+        return false;
+    }
+}
 
 class SocketService {
     private io: SocketServer | null = null;
@@ -10,10 +25,12 @@ class SocketService {
             pingTimeout: 60000,
         });
         this.io.on('connection', (socket) => {
-            console.log(`Socket connected: ${socket.id}`);
-            socket.on('join:admin', (eventId: string) => socket.join(`admin_${eventId}`));
-            socket.on('join:display', (eventCode: string) => socket.join(`display_${eventCode}`));
-            socket.on('disconnect', () => console.log(`Socket disconnected: ${socket.id}`));
+            socket.on('join:admin', async (eventId: unknown) => {
+                if (await canJoinAdminRoom(socket.handshake.headers.cookie, eventId)) socket.join(`admin_${eventId}`);
+            });
+            socket.on('join:display', (eventCode: unknown) => {
+                if (typeof eventCode === 'string' && eventCode.length <= 32) socket.join(`display_${eventCode}`);
+            });
         });
     }
 
