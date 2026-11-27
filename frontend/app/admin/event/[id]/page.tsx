@@ -100,7 +100,8 @@ export default function EventModerationPage({ params }: { params: { id: string }
 
     const filtered = questions
         .filter(q => q.status === tab)
-        .filter(q => !search || q.content.toLowerCase().includes(search.toLowerCase()));
+        .filter(q => !search || q.content.toLowerCase().includes(search.toLowerCase()))
+        .sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned)); // stable: keeps newest-first within each group
 
     const counts: Record<Tab, number> = {
         PENDING: questions.filter(q => q.status === 'PENDING').length,
