@@ -1,152 +1,106 @@
-'use client';
-
 import Link from 'next/link';
+import { ArrowRight, Check, EyeOff, Hash, ShieldCheck } from 'lucide-react';
+import { buttonVariants } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
-/* ── feature card ──────────────────────────────────────────────────────── */
-function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-    return (
-        <div className="flex flex-col items-start gap-3 p-6 rounded-2xl bg-slate-800/40 border border-slate-700/50 backdrop-blur hover:border-violet-500/40 hover:bg-slate-800/60 transition-all duration-300 group">
-            <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-violet-500/15 border border-violet-500/25 text-violet-400 group-hover:scale-110 group-hover:bg-violet-500/25 transition-all duration-300">
-                {icon}
-            </div>
-            <h3 className="text-white font-semibold text-base">{title}</h3>
-            <p className="text-slate-400 text-sm leading-relaxed">{desc}</p>
-        </div>
-    );
-}
+const SAMPLE = [
+    { text: 'Will the midterm cover chapter 7?', pinned: true },
+    { text: 'Can you go over the proof of the master theorem again?' },
+    { text: 'Are lecture slides going to be posted today?' },
+];
 
-/* ── page ──────────────────────────────────────────────────────────────── */
+const FEATURES = [
+    { icon: EyeOff, title: 'Fully anonymous', desc: 'Students ask freely without revealing who they are. Honest questions, real conversations.', wide: true },
+    { icon: ShieldCheck, title: 'Moderated queue', desc: 'Approve, reject, edit or pin every question before it goes live.' },
+    { icon: Hash, title: 'Just a code away', desc: 'One short code or a QR scan. No app, no sign-up for your audience.' },
+];
+
+const STEPS = ['Create an event and share the code', 'Students ask anonymously from their phones', 'You approve and answer on the big screen'];
+
 export default function HomePage() {
     return (
-        <div className="min-h-screen bg-gradient-to-br from-violet-950 via-slate-900 to-slate-950 text-white overflow-hidden">
+        <div className="min-h-screen overflow-hidden">
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[32rem] bg-[radial-gradient(60%_60%_at_50%_0%,hsl(var(--primary)/0.18),transparent)]" />
 
-            {/* ── nav ── */}
-            <nav className="relative z-10 flex items-center justify-between px-6 sm:px-10 py-5 max-w-6xl mx-auto">
+            <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
                 <div className="flex items-center gap-2.5">
-                    <img src="/logo.png" alt="VaultQ" className="w-8 h-8 object-contain" />
-                    <span className="text-lg font-bold tracking-tight">VaultQ</span>
+                    <img src="/logo.png" alt="" className="h-7 w-7 object-contain" />
+                    <span className="font-display text-2xl">VaultQ</span>
                 </div>
-                <Link
-                    href="/admin/login"
-                    className="text-sm text-slate-300 hover:text-white font-medium transition-colors"
-                >
-                    Sign In
-                </Link>
+                <Link href="/admin/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>Sign in</Link>
             </nav>
 
-            {/* ── hero ── */}
-            <section className="relative flex flex-col items-center justify-center text-center px-6 pt-16 pb-24 sm:pt-24 sm:pb-32 max-w-4xl mx-auto">
-                {/* static glow orbs */}
-                <div className="absolute -top-24 -left-24 w-[28rem] h-[28rem] rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-fuchsia-500/10 blur-3xl pointer-events-none" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-violet-600/10 blur-3xl pointer-events-none" />
-
-                <div className="relative z-10 animate-fade-in">
-                    {/* pill badge */}
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-medium mb-8 tracking-wide">
-                        <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-                        Live Q&amp;A · Anonymous · Moderated
-                    </div>
-
-                    <h1 className="text-4xl sm:text-6xl font-extrabold leading-tight tracking-tight mb-6">
-                        The smarter way to{' '}
-                        <span className="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
-                            run Q&amp;A
-                        </span>
-                    </h1>
-
-                    <p className="text-slate-400 text-base sm:text-lg max-w-xl mx-auto leading-relaxed mb-10">
-                        Let your audience ask questions anonymously. You review and surface the best ones. No noise, No chaos.
-                    </p>
-
-                    {/* primary CTA */}
-                    <div className="flex flex-col sm:flex-row items-center gap-4 justify-center">
-                        <Link
-                            href="/join"
-                            className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-base shadow-xl shadow-violet-500/25 hover:shadow-violet-500/40 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                            </svg>
-                            Join an Event
-                        </Link>
-
-                        <Link
-                            href="/admin/login"
-                            className="inline-flex items-center gap-2 px-8 py-4 rounded-2xl border border-slate-600 hover:border-slate-400 text-slate-300 hover:text-white font-semibold text-base transition-all duration-200 hover:-translate-y-0.5"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                            Sign In
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
-            {/* ── features ── */}
-            <section className="relative z-10 max-w-5xl mx-auto px-6 pb-20">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 animate-slide-up">
-                    <FeatureCard
-                        icon={
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
-                            </svg>
-                        }
-                        title="Fully Anonymous"
-                        desc="Participants ask freely without revealing who they are. Honest questions, real conversations."
-                    />
-                    <FeatureCard
-                        icon={
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                        }
-                        title="Moderated Queue"
-                        desc="You decide what gets seen. Approve, reject, or pin questions before they go live."
-                    />
-                    <FeatureCard
-                        icon={
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                            </svg>
-                        }
-                        title="Just a Code Away"
-                        desc="Share one short event code. No app download, no sign-up required for your audience."
-                    />
-                </div>
-            </section>
-
-            {/* ── host CTA banner ── */}
-            <section className="relative z-10 max-w-5xl mx-auto px-6 pb-24">
-                <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600/20 to-fuchsia-600/10 border border-violet-500/25 p-8 sm:p-12 flex flex-col sm:flex-row items-center justify-between gap-6">
-                    {/* background glow */}
-                    <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-violet-500/10 blur-3xl pointer-events-none" />
-
-                    <div className="relative z-10">
-                        <p className="text-slate-400 text-sm font-medium mb-1 uppercase tracking-widest">For organisers</p>
-                        <h2 className="text-2xl sm:text-3xl font-bold text-white leading-snug">
-                            Want to host an event?
-                        </h2>
-                        <p className="text-slate-400 text-sm mt-2 max-w-md">
-                            Create an event, share the code with your audience, and manage questions from your dashboard.
+            <main className="relative">
+                <section className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-14 lg:grid-cols-2 lg:pt-24">
+                    <div className="animate-fade-in">
+                        <Badge tone="primary" className="mb-6">Live Q&amp;A · Anonymous · Moderated</Badge>
+                        <h1 className="font-display text-6xl leading-[1.02] sm:text-7xl">Questions worth <em className="text-primary">asking</em>, answered in the room.</h1>
+                        <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
+                            Let your class ask anonymously. You review, surface the best, and keep the conversation focused. No noise, no chaos.
                         </p>
+                        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                            <Link href="/join" className={buttonVariants({ size: 'lg' })}>Join an event <ArrowRight className="h-4 w-4" /></Link>
+                            <Link href="/admin/signup" className={buttonVariants({ variant: 'outline', size: 'lg' })}>Host an event</Link>
+                        </div>
                     </div>
 
-                    <Link
-                        href="/admin/signup"
-                        className="relative z-10 shrink-0 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white font-semibold shadow-xl shadow-violet-500/25 hover:shadow-violet-500/40 transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                        </svg>
-                        Sign In to Get Started
-                    </Link>
-                </div>
-            </section>
+                    {/* static product preview */}
+                    <div aria-hidden className="relative animate-slide-up">
+                        <div className="rounded-3xl border border-border bg-card/70 p-5 shadow-2xl shadow-black/40 backdrop-blur">
+                            <div className="mb-4 flex items-center justify-between text-xs text-muted-foreground">
+                                <span className="font-display text-lg text-foreground">CS101 Guest Lecture</span>
+                                <span className="flex items-center gap-1.5"><span className="h-2 w-2 animate-pulse2 rounded-full bg-emerald-400" /> Live</span>
+                            </div>
+                            <ul className="space-y-3">
+                                {SAMPLE.map(q => (
+                                    <li key={q.text} className={cn('rounded-2xl border bg-background/60 p-4 text-sm leading-relaxed', q.pinned ? 'border-primary/50' : 'border-border')}>
+                                        {q.pinned && <Badge tone="primary" className="mb-2">Now answering</Badge>}
+                                        <p>{q.text}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </section>
 
-            {/* ── footer ── */}
-            <footer className="relative z-10 text-center pb-10 text-slate-600 text-xs">
+                <section className="mx-auto max-w-6xl px-6 pb-24">
+                    <div className="grid gap-4 md:grid-cols-3">
+                        {FEATURES.map(({ icon: Icon, title, desc, wide }) => (
+                            <div key={title} className={cn('rounded-2xl border border-border bg-card/60 p-7 transition hover:border-primary/40', wide && 'md:col-span-2')}>
+                                <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary"><Icon className="h-5 w-5" /></div>
+                                <h2 className="font-display text-3xl">{title}</h2>
+                                <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">{desc}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+
+                <section className="mx-auto max-w-6xl px-6 pb-24">
+                    <h2 className="font-display mb-8 text-4xl">How it works</h2>
+                    <ol className="grid gap-6 md:grid-cols-3">
+                        {STEPS.map((s, i) => (
+                            <li key={s} className="flex gap-4 border-t border-border pt-5">
+                                <span className="font-display text-3xl text-primary">{i + 1}</span>
+                                <p className="text-sm leading-relaxed text-muted-foreground">{s}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                <section className="mx-auto max-w-6xl px-6 pb-24">
+                    <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-primary/25 bg-primary/10 p-8 sm:flex-row sm:items-center sm:p-12">
+                        <div>
+                            <p className="mb-1 text-xs uppercase tracking-widest text-muted-foreground">For organisers</p>
+                            <h2 className="font-display text-4xl">Want to host an event?</h2>
+                            <p className="mt-2 max-w-md text-sm text-muted-foreground">Create an event, share the code, and manage questions from your dashboard.</p>
+                        </div>
+                        <Link href="/admin/signup" className={cn(buttonVariants({ size: 'lg' }), 'shrink-0')}><Check className="h-4 w-4" /> Get started</Link>
+                    </div>
+                </section>
+            </main>
+
+            <footer className="pb-10 text-center text-xs text-muted-foreground">
                 © {new Date().getFullYear()} VaultQ · Private moderated live Q&amp;A
             </footer>
         </div>
