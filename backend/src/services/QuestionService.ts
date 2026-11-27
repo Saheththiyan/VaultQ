@@ -1,4 +1,4 @@
-import { QuestionRepository, EventRepository } from '../repositories/index';
+import { QuestionRepository, EventRepository, QuestionVoteRepository } from '../repositories/index';
 import { Question, QuestionStatus } from '../entities/Question';
 import { socketService } from '../sockets/socketService';
 
@@ -26,8 +26,34 @@ export class QuestionService {
         if (!event) throw new Error('Event not found');
         return QuestionRepository.find({
             where: { event_id: event.id, status: QuestionStatus.APPROVED },
-            order: { is_pinned: 'DESC', created_at: 'ASC' },
+            order: { is_pinned: 'DESC', vote_count: 'DESC', created_at: 'ASC' },
         });
+    }
+
+    // Toggles the voter's vote. Idempotent per (question, voter): the unique index makes a double-click safe.
+    async toggleVote(eventCode: string, questionId: string, voterId: string): Promise<{ vote_count: number; voted: boolean }> {
+        if (!/^[0-9a-f-]{36}$/i.test(questionId)) throw new Error('Question not found'); // avoid a Postgres uuid cast error -> 500
+        const event = await EventRepository.findOne({ where: { event_code: eventCode, is_active: true } });
+        if (!event) throw new Error('Event not found or inactive');
+        const q = await QuestionRepository.findOne({ where: { id: questionId, event_id: event.id, status: QuestionStatus.APPROVED } });
+        if (!q) throw new Error('Question not found');
+
+        const removed = await QuestionVoteRepository.delete({ question_id: questionId, voter_id: voterId });
+        let voted: boolean;
+        if (removed.affected) {
+            await QuestionRepository.decrement({ id: questionId }, 'vote_count', 1);
+            voted = false;
+        } else {
+            const ins = await QuestionVoteRepository.createQueryBuilder().insert()
+                .values({ question_id: questionId, voter_id: voterId }).orIgnore().execute();
+            voted = true;
+            if (ins.identifiers.some(Boolean)) await QuestionRepository.increment({ id: questionId }, 'vote_count', 1);
+        }
+        const fresh = await QuestionRepository.findOne({ where: { id: questionId } });
+        const vote_count = fresh?.vote_count ?? q.vote_count;
+        socketService.emitToDisplayRoom(eventCode, 'question:voted', { id: questionId, vote_count });
+        socketService.emitToAdminRoom(event.id, 'question:updated', fresh ?? q);
+        return { vote_count, voted };
     }
 
     async approveQuestion(id: string, adminId: string): Promise<Question> {

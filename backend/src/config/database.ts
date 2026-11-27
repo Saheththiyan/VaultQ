@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { Admin } from '../entities/Admin';
 import { Event } from '../entities/Event';
 import { Question } from '../entities/Question';
+import { QuestionVote } from '../entities/QuestionVote';
 import 'dotenv/config';
 
 export const AppDataSource = new DataSource({
@@ -16,7 +17,7 @@ export const AppDataSource = new DataSource({
     url: process.env.DATABASE_URL,
     logging: false,
     ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false, // Enable SSL for production
-    entities: [Admin, Event, Question],
+    entities: [Admin, Event, Question, QuestionVote],
     migrations: [process.env.NODE_ENV === 'production' ? 'dist/migrations/*.js' : 'src/migrations/*.ts'],
     poolSize: 10,
     extra: { max: 10, min: 2, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000 },

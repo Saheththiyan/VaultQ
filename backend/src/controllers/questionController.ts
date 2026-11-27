@@ -15,6 +15,11 @@ export const submitQuestion = async (req: Request, res: Response): Promise<void>
     } catch (err) { handleErr(res, err); }
 };
 
+export const voteQuestion = async (req: Request, res: Response): Promise<void> => {
+    try { res.json(await questionService.toggleVote(req.params.eventCode, req.params.id, req.body.voter_id)); }
+    catch (err) { handleErr(res, err); }
+};
+
 export const getDisplayQuestions = async (req: Request, res: Response): Promise<void> => {
     try { res.json(await questionService.getDisplayQuestions(req.params.eventCode)); }
     catch (err) { handleErr(res, err); }

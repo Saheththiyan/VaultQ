@@ -21,5 +21,6 @@ export class Question {
     @Column({ type: 'enum', enum: QuestionStatus, default: QuestionStatus.PENDING }) status!: QuestionStatus;
     @Column({ type: 'boolean', default: false }) is_visible!: boolean;
     @Column({ type: 'boolean', default: false }) is_pinned!: boolean;
+    @Column({ type: 'int', default: 0 }) vote_count!: number;
     @CreateDateColumn() created_at!: Date;
 }

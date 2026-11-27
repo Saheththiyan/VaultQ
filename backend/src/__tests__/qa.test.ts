@@ -2,7 +2,8 @@ jest.mock('../config/database', () => ({ AppDataSource: { getRepository: jest.fn
 jest.mock('../repositories/index', () => ({
     AdminRepository: { findOne: jest.fn(), create: jest.fn(), save: jest.fn() },
     EventRepository: { findOne: jest.fn(), create: jest.fn(), save: jest.fn() },
-    QuestionRepository: { create: jest.fn(), save: jest.fn(), findOne: jest.fn(), find: jest.fn(), delete: jest.fn() },
+    QuestionRepository: { create: jest.fn(), save: jest.fn(), findOne: jest.fn(), find: jest.fn(), delete: jest.fn(), increment: jest.fn(), decrement: jest.fn() },
+    QuestionVoteRepository: { delete: jest.fn(), createQueryBuilder: jest.fn() },
 }));
 jest.mock('../sockets/socketService', () => ({
     socketService: { emitToAdminRoom: jest.fn(), emitToDisplayRoom: jest.fn() },
@@ -10,7 +11,7 @@ jest.mock('../sockets/socketService', () => ({
 
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import { AdminRepository, EventRepository, QuestionRepository } from '../repositories/index';
+import { AdminRepository, EventRepository, QuestionRepository, QuestionVoteRepository } from '../repositories/index';
 import { AuthService } from '../services/AuthService';
 import { QuestionService } from '../services/QuestionService';
 import { QuestionStatus } from '../entities/Question';
@@ -105,5 +106,52 @@ describe('QuestionService - Approval', () => {
         const q = { id: 'q1', status: QuestionStatus.PENDING, is_visible: false, event_id: 'e1', event: { event_code: 'ABC', admin_id: 'different-admin' } };
         (QuestionRepository.findOne as jest.Mock).mockResolvedValue(q);
         await expect(svc.approveQuestion('q1', adminId)).rejects.toThrow('Unauthorized');
+    });
+});
+
+// ─── Voting ──────────────────────────────────────────────────────────────────
+describe('QuestionService - Voting', () => {
+    const svc = new QuestionService();
+    const QID = '11111111-1111-4111-8111-111111111111';
+    const VID = '22222222-2222-4222-8222-222222222222';
+    const insertResult = (identifiers: unknown[]) => {
+        const qb = { insert: jest.fn().mockReturnThis(), values: jest.fn().mockReturnThis(), orIgnore: jest.fn().mockReturnThis(), execute: jest.fn().mockResolvedValue({ identifiers }) };
+        (QuestionVoteRepository.createQueryBuilder as jest.Mock).mockReturnValue(qb);
+    };
+    beforeEach(() => {
+        jest.clearAllMocks();
+        (EventRepository.findOne as jest.Mock).mockResolvedValue({ id: 'e1' });
+        (QuestionRepository.findOne as jest.Mock).mockResolvedValue({ id: QID, vote_count: 1 });
+    });
+
+    it('adds a vote and increments the count', async () => {
+        (QuestionVoteRepository.delete as jest.Mock).mockResolvedValue({ affected: 0 });
+        insertResult([{ id: 'v1' }]);
+        const r = await svc.toggleVote('CODE', QID, VID);
+        expect(r.voted).toBe(true);
+        expect(QuestionRepository.increment).toHaveBeenCalledWith({ id: QID }, 'vote_count', 1);
+    });
+
+    it('removes an existing vote and decrements the count', async () => {
+        (QuestionVoteRepository.delete as jest.Mock).mockResolvedValue({ affected: 1 });
+        const r = await svc.toggleVote('CODE', QID, VID);
+        expect(r.voted).toBe(false);
+        expect(QuestionRepository.decrement).toHaveBeenCalledWith({ id: QID }, 'vote_count', 1);
+    });
+
+    it('does not double count when a concurrent insert already won', async () => {
+        (QuestionVoteRepository.delete as jest.Mock).mockResolvedValue({ affected: 0 });
+        insertResult([]);
+        await svc.toggleVote('CODE', QID, VID);
+        expect(QuestionRepository.increment).not.toHaveBeenCalled();
+    });
+
+    it('rejects votes on closed events, unapproved questions and bad ids', async () => {
+        (EventRepository.findOne as jest.Mock).mockResolvedValue(null);
+        await expect(svc.toggleVote('CODE', QID, VID)).rejects.toThrow('not found');
+        (EventRepository.findOne as jest.Mock).mockResolvedValue({ id: 'e1' });
+        (QuestionRepository.findOne as jest.Mock).mockResolvedValue(null);
+        await expect(svc.toggleVote('CODE', QID, VID)).rejects.toThrow('Question not found');
+        await expect(svc.toggleVote('CODE', 'not-a-uuid', VID)).rejects.toThrow('Question not found');
     });
 });

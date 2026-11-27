@@ -6,6 +6,12 @@ export const questionRateLimiter = rateLimit({
     standardHeaders: true, legacyHeaders: false,
 });
 
+export const voteRateLimiter = rateLimit({
+    windowMs: 60 * 1000, max: 60,
+    message: { error: 'Too many votes. Please slow down.' },
+    standardHeaders: true, legacyHeaders: false,
+});
+
 export const loginRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, max: 20,
     message: { error: 'Too many login attempts.' },
