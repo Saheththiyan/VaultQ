@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Image from 'next/image';
+import { LogoMark } from '@/components/ui/logo';
 import { QRCodeSVG } from 'qrcode.react';
 import { ChevronUp, Pin } from 'lucide-react';
 import api from '@/lib/api';
@@ -95,7 +95,7 @@ export default function DisplayPage({ params }: { params: { eventCode: string } 
         <main className="min-h-screen flex flex-col overflow-hidden cursor-none">
             <header className="flex items-center justify-between px-[4vw] py-4 border-b border-border">
                 <div className="flex items-center gap-3">
-                    <Image src="/logo.png" alt="" className="h-6 w-6 object-contain" width={24} height={24} />
+                    <LogoMark className="h-6 w-6" />
                     <span className="font-display text-xl">VaultQ</span>
                     <Badge className="font-mono ml-2">{eventCode}</Badge>
                 </div>

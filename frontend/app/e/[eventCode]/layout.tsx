@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                     description: `Live Q&A session for ${event.title}. Ask questions and vote on your favorites.`,
                     url: `${baseUrl}/e/${eventCode}`,
                     type: 'website',
-                    images: ['/logo.png'],
+                    images: ['/og.png'],
                 },
                 twitter: {
                     card: 'summary_large_image',
