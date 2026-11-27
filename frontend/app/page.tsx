@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { LogoMark } from '@/components/ui/logo';
-import { ArrowRight, Check, EyeOff, Hash, ShieldCheck } from 'lucide-react';
+import { ArrowBigUp, ArrowRight, Check, EyeOff, Hash, ShieldCheck } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -15,7 +15,9 @@ const FEATURES = [
     { icon: EyeOff, title: 'Fully anonymous', desc: 'Students ask freely without revealing who they are. Honest questions, real conversations.', wide: true },
     { icon: ShieldCheck, title: 'Moderated queue', desc: 'Approve, reject, edit or pin every question before it goes live.' },
     { icon: Hash, title: 'Just a code away', desc: 'One short code or a QR scan. No app, no sign-up for your audience.' },
+    { icon: ArrowBigUp, title: 'Best questions rise', desc: 'Students upvote what they want answered, so the question the room cares about most is always on top.', wide: true },
 ];
+// 3-col bento: wide+narrow, then narrow+wide. Keep an even count so no card sits alone.
 
 const STEPS = ['Create an event and share the code', 'Students ask anonymously from their phones', 'You approve and answer on the big screen'];
 
