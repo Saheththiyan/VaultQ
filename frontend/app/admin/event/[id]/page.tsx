@@ -150,10 +150,10 @@ export default function EventModerationPage({ params }: { params: { id: string }
 
             <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
                 <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div role="tablist" className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
+                    <div role="tablist" className="grid grid-cols-4 gap-1 rounded-xl border border-border bg-card p-1 sm:flex">
                         {(['PENDING', 'APPROVED', 'REJECTED', 'ANSWERED'] as Tab[]).map(t => (
                             <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                                className={cn('flex items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition',
+                                className={cn('flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-1 py-2 text-xs font-medium transition sm:flex-row sm:gap-2 sm:px-4 sm:text-sm',
                                     tab === t ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground')}>
                                 {t.charAt(0) + t.slice(1).toLowerCase()}
                                 <span className={cn('rounded-full px-1.5 text-xs tabular-nums', tab === t ? 'bg-white/20' : 'bg-secondary')}>{counts[t]}</span>
@@ -195,7 +195,7 @@ export default function EventModerationPage({ params }: { params: { id: string }
                                                     <p className="flex-1 leading-relaxed">{q.content}</p>
                                                     {(q.status === 'PENDING' || q.status === 'APPROVED') && (
                                                         <button onClick={() => startEdit(q)} disabled={!!actionLoading} aria-label="Edit question"
-                                                            className="rounded p-1 text-muted-foreground opacity-0 transition hover:text-primary focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-0">
+                                                            className="rounded-lg p-2.5 -m-1.5 text-muted-foreground transition hover:text-primary focus-visible:opacity-100 disabled:opacity-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
                                                             <Pencil className="h-4 w-4" />
                                                         </button>
                                                     )}

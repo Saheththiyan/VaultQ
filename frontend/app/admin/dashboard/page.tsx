@@ -154,7 +154,7 @@ export default function AdminDashboard() {
                 <Card className="mb-10 p-5">
                     <form onSubmit={createEvent} className="flex flex-col gap-3 sm:flex-row">
                         <label htmlFor="title" className="sr-only">Event title</label>
-                        <Input id="title" value={title} onChange={e => setTitle(e.target.value)} placeholder="New event title, e.g. CS101 Guest Lecture" className="flex-1" />
+                        <Input id="title" value={title} onChange={e => setTitle(e.target.value)} placeholder="New event title, e.g. CS101 Guest Lecture" className="sm:flex-1" />
                         <Button type="submit" disabled={creating || !title.trim()}>
                             {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                             {creating ? 'Creating…' : 'Create event'}
